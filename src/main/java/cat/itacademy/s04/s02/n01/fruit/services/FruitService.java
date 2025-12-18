@@ -8,18 +8,23 @@ import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class FruitService {
     private final FruitRepository repository;
     private final FruitMapper mapper;
 
-    public FruitResponseDTO createFruit(FruitRequestDTO request){
+    public FruitResponseDTO createFruit(FruitRequestDTO request) {
         Fruit newFruit = new Fruit();
         newFruit.setName(request.name());
         newFruit.setWeightInKilos(request.weighInKilos());
         Fruit savedFruit = repository.save(newFruit);
         return mapper.toDto(newFruit);
+    }
 
+    public List<FruitResponseDTO> getAllFruits(){
+        return repository.findAll().stream().map(mapper::toDto).toList();
     }
 }
