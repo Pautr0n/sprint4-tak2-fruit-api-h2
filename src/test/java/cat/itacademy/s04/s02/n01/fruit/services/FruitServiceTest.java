@@ -53,4 +53,16 @@ class FruitServiceTest {
         verify(repository, times(1)).save(any(Fruit.class));  // Verifica que se llamó save()
     }
 
+    @Test
+    void getAllFruits_ShouldReturnEmptyList_WhenNoFruits() {
+        // ARRANGE: Configurar mock para devolver lista vacía
+        when(repository.findAll()).thenReturn(List.of());
+
+        // ACT: Ejecutar método
+        List<FruitResponse> result = service.getAllFruits();
+
+        // ASSERT: Verificar resultado esperado
+        assertTrue(result.isEmpty());
+    }
+
 }
