@@ -1,7 +1,5 @@
 package cat.itacademy.s04.s02.n01.fruit.services;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
@@ -12,11 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,8 +32,8 @@ class FruitServiceTest {
     @Test
     void createFruit_ShouldReturnFruitResponse() {
         FruitRequestDTO request = new FruitRequestDTO("Apple", 5);
-        Fruit savedFruit = new Fruit(1L, "Apple",5);
-        FruitResponseDTO expected = new FruitResponseDTO(1L,"Apple",5);
+        Fruit savedFruit = new Fruit(1L, "Apple", 5);
+        FruitResponseDTO expected = new FruitResponseDTO(1L, "Apple", 5);
 
         // Configurar comportamiento de los mocks
         when(repository.save(any(Fruit.class))).thenReturn(savedFruit);
@@ -63,6 +58,27 @@ class FruitServiceTest {
 
         // ASSERT: Verificar resultado esperado
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getAllFruits_ShouldReturnAllFruits_WhenFruitsExist() {
+        // ARRANGE
+        Fruit fruit1 = new Fruit(1L, "Apple", 5);
+        Fruit fruit2 = new Fruit(2L, "Banana", 3);
+        List<Fruit> fruits = List.of(fruit1, fruit2);  // ← Iterable
+
+        //cuando service.getAllFruits() llame a repository.findAll() devolverà esto:
+        when(repository.findAll()).thenReturn(fruits);
+        //cuando service.getAllFruits() haga el .map(mapper::toDto) devolverá esto:
+        when(mapper.toDto(fruit1)).thenReturn(new FruitResponseDTO(1L, "Apple", 5));
+        when(mapper.toDto(fruit2)).thenReturn(new FruitResponseDTO(2L, "Banana", 3));
+
+        // ACT
+        List<FruitResponseDTO> result = service.getAllFruits();
+
+        // ASSERT
+        assertEquals(2, result.size());
+        assertEquals("Apple", result.get(0).name());
     }
 
 }
