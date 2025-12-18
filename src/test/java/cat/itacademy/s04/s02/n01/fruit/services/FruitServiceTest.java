@@ -2,6 +2,7 @@ package cat.itacademy.s04.s02.n01.fruit.services;
 
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
+import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
@@ -10,8 +11,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import jakarta.validation.ConstraintViolationException;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,6 +83,21 @@ class FruitServiceTest {
         // ASSERT
         assertEquals(2, result.size());
         assertEquals("Apple", result.get(0).name());
+    }
+
+    @Test
+    void getFruitById_ShouldThrowException_WhenNotFound() {
+        // ARRANGE: Configurar mock para que NO encuentre la fruta
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+
+        // ACT & ASSERT: Verificar que lanza la excepción correcta
+        FruitNotFoundException exception = assertThrows(
+                FruitNotFoundException.class,
+                () -> service.getFruitById(999L)  // ← Ejecuta y espera excepción
+        );
+
+        // Verificar mensaje de la excepción
+        assertEquals("Fruit not found with id: 999", exception.getMessage());
     }
 
 }
