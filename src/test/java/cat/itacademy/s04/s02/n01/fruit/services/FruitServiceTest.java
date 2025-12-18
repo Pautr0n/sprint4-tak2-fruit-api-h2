@@ -59,7 +59,7 @@ class FruitServiceTest {
         when(repository.findAll()).thenReturn(List.of());
 
         // ACT: Ejecutar método
-        List<FruitResponse> result = service.getAllFruits();
+        List<FruitResponseDTO> result = service.getAllFruits();
 
         // ASSERT: Verificar resultado esperado
         assertTrue(result.isEmpty());
