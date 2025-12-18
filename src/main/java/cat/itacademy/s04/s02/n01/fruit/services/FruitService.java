@@ -1,6 +1,9 @@
 package cat.itacademy.s04.s02.n01.fruit.services;
 
+import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
+import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
+import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -10,4 +13,13 @@ import org.springframework.stereotype.Service;
 public class FruitService {
     private final FruitRepository repository;
     private final FruitMapper mapper;
+
+    public FruitResponseDTO createFruit(FruitRequestDTO request){
+        Fruit newFruit = new Fruit();
+        newFruit.setName(request.name());
+        newFruit.setWeightInKilos(request.weighInKilos());
+        Fruit savedFruit = repository.save(newFruit);
+        return mapper.toDto(newFruit);
+
+    }
 }
