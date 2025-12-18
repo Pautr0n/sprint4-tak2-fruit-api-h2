@@ -34,15 +34,15 @@ class FruitServiceTest {
     @InjectMocks
     private FruitService service;           //inyecta los mocks en el servicio real
 
+    @Test
     void createFruit_ShouldReturnFruitResponse() {
         FruitRequestDTO request = new FruitRequestDTO("Apple", 5);
         Fruit savedFruit = new Fruit(1L, "Apple",5);
         FruitResponseDTO expected = new FruitResponseDTO(1L,"Apple",5);
 
         // Configurar comportamiento de los mocks
-        when(mapper.toEntity(request)).thenReturn(new Fruit(null, "Apple", 5));
         when(repository.save(any(Fruit.class))).thenReturn(savedFruit);
-        when(mapper.toDto(savedFruit)).thenReturn(expected);
+        when(mapper.toDto(any(Fruit.class))).thenReturn(expected);
 
         // ACT: Ejecutar el método que queremos probar
         FruitResponseDTO result = service.createFruit(request);
