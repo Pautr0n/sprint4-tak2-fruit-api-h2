@@ -114,4 +114,42 @@ class FruitServiceTest {
         assertEquals(expected, response);
     }
 
+    @Test
+    void updateFruit_ShouldThrowException_WhenNotFound() {
+        // ARRANGE
+        Long fruitId = 999L;
+        FruitRequestDTO request = new FruitRequestDTO("Banana", 3);
+
+        when(repository.findById(fruitId)).thenReturn(Optional.empty());
+
+        // ACT & ASSERT
+        FruitNotFoundException exception = assertThrows(
+                FruitNotFoundException.class,
+                () -> service.updateFruit(fruitId, request)
+        );
+        assertEquals("Fruit not found with id: 999", exception.getMessage());
+    }
+
+    @Test
+    void updateFruit_ShouldThrwoException_WhenNotFound(){
+        // ARRANGE
+        Long fruitId = 1L;
+        FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10);
+        Fruit existingFruit = new Fruit(fruitId, "Apple", 5);
+        Fruit updatedFruit = new Fruit(fruitId, "Updated Apple", 10);
+        FruitResponseDTO expected = new FruitResponseDTO(fruitId, "Updated Apple", 10);
+
+        when(repository.findById(fruitId)).thenReturn(Optional.of(existingFruit));
+        when(repository.save(existingFruit)).thenReturn(updatedFruit);
+        when(mapper.toDto(updatedFruit)).thenReturn(expected);
+
+        // ACT
+        FruitResponseDTO result = service.updateFruit(fruitId, request);
+
+        // ASSERT
+        assertEquals("Updated Apple", result.name());
+        assertEquals(10, result.weightInKilos());
+        verify(repository).save(existingFruit);
+    }
+
 }
