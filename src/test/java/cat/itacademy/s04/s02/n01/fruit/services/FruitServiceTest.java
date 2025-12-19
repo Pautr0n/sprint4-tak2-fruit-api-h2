@@ -100,4 +100,18 @@ class FruitServiceTest {
         assertEquals("Fruit not found with id: 999", exception.getMessage());
     }
 
+    @Test
+    void getFruitById_ShouldReturnFruitResponseDTO_WhenFound(){
+        Fruit requestedFruit = new Fruit(1L, "Apple", 5);
+        FruitResponseDTO expected = new FruitResponseDTO(1L, "Apple", 5);
+
+        //ARRANGE: Configurar mock para que encuentre la fruta
+        when(repository.findById(1L)).thenReturn(Optional.of(requestedFruit));
+        when(mapper.toDto(requestedFruit)).thenReturn(expected);
+
+        //ACT & ASSERT Llamar al método y verificar que devuelve el objeto correcto.
+        FruitResponseDTO response = service.getFruitById(1L);
+        assertEquals(expected, response);
+    }
+
 }
