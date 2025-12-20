@@ -152,4 +152,32 @@ class FruitServiceTest {
         verify(repository).save(existingFruit);
     }
 
+    @Test
+    void deleteFruit_ShouldDelete_WhenFound() {
+        // ARRANGE
+        Long fruitId = 1L;
+        when(repository.existsById(fruitId)).thenReturn(true);
+
+        // ACT
+        service.deleteFruit(fruitId);
+
+        // ASSERT: Verificar que se llamó deleteById
+        verify(repository).deleteById(fruitId);
+    }
+
+    @Test
+    void deleteFruit_ShouldThrowException_WhenNotFound() {
+        // ARRANGE
+        Long fruitId = 999L;
+        when(repository.existsById(any(Long.class))).thenReturn(false);
+
+        // ACT & ASSERT
+        FruitNotFoundException exception = assertThrows(
+                FruitNotFoundException.class,
+                () -> service.deleteFruit(fruitId)
+        );
+        assertEquals("Fruit not found with id: 999", exception.getMessage());
+        verify(repository, never()).deleteById(anyLong());  // ← NO se llamó delete
+    }
+
 }
