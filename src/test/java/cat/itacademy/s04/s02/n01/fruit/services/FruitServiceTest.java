@@ -169,7 +169,7 @@ class FruitServiceTest {
     void deleteFruit_ShouldThrowException_WhenNotFound() {
         // ARRANGE
         Long fruitId = 999L;
-        when(repository.existsById(any(Long.class))).thenReturn(false);
+        when(repository.existsById(fruitId)).thenReturn(false);
 
         // ACT & ASSERT
         FruitNotFoundException exception = assertThrows(
