@@ -40,4 +40,11 @@ public class FruitService {
         fruit.setWeightInKilos(request.weighInKilos());
         return mapper.toDto(repository.save(fruit));
     }
+
+    public void deleteFruit(Long id) {
+        if (!repository.existsById(id)) {
+            throw new FruitNotFoundException("Fruit not found with id: " + id);
+        }
+        repository.deleteById(id);
+    }
 }
