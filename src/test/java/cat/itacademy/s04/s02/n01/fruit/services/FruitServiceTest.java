@@ -131,7 +131,7 @@ class FruitServiceTest {
     }
 
     @Test
-    void updateFruit_ShouldThrwoException_WhenNotFound(){
+    void updateFruit_ShouldUpdateFruit_WhenFound(){
         // ARRANGE
         Long fruitId = 1L;
         FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10);
@@ -140,7 +140,7 @@ class FruitServiceTest {
         FruitResponseDTO expected = new FruitResponseDTO(fruitId, "Updated Apple", 10);
 
         when(repository.findById(fruitId)).thenReturn(Optional.of(existingFruit));
-        when(repository.save(existingFruit)).thenReturn(updatedFruit);
+        when(repository.save(any(Fruit.class))).thenReturn(updatedFruit);
         when(mapper.toDto(updatedFruit)).thenReturn(expected);
 
         // ACT
