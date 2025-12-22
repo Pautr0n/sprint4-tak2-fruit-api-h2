@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 public class FruitMapper {
 
     public Fruit toEntity(FruitRequestDTO dto){
-        return new Fruit(null, dto.name(), dto.weighInKilos());
+        return new Fruit(null, dto.name(), dto.weightInKilos());
     }
 
     public FruitResponseDTO toDto(Fruit entity){
