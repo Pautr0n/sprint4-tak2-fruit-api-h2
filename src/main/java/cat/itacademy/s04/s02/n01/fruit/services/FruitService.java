@@ -20,7 +20,7 @@ public class FruitService {
     public FruitResponseDTO createFruit(FruitRequestDTO request) {
         Fruit newFruit = new Fruit();
         newFruit.setName(request.name());
-        newFruit.setWeightInKilos(request.weighInKilos());
+        newFruit.setWeightInKilos(request.weightInKilos());
         Fruit savedFruit = repository.save(newFruit);
         return mapper.toDto(newFruit);
     }
