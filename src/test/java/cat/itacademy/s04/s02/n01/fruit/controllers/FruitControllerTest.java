@@ -1,0 +1,87 @@
+package cat.itacademy.s04.s02.n01.fruit.controllers;
+
+import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
+import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
+import cat.itacademy.s04.s02.n01.fruit.services.FruitService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+// Crea un contexto de test solo para la capa web (controller, filters, etc.)
+@WebMvcTest(FruitController.class)
+class FruitControllerTest {
+
+    // MockMvc permite simular peticiones HTTP a los endpoints del controller
+    @Autowired
+    private MockMvc mockMvc;
+
+    // Crea un mock del servicio, que será inyectado en el controller
+    @MockBean
+    private FruitService fruitService;
+
+    // ObjectMapper convierte objetos Java ↔ JSON
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Test
+    @DisplayName("POST /fruits should return 201 and created fruit")
+    void createFruit_ShouldReturn201AndFruit() throws Exception {
+        // Arrange: DTO de entrada y respuesta simulada
+        FruitRequestDTO request = new FruitRequestDTO("Apple", 5);
+        FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5);
+
+        // Cuando el service reciba cualquier FruitRequestDTO, devolverá el response
+        when(fruitService.createFruit(any(FruitRequestDTO.class))).thenReturn(response);
+
+        // Act + Assert: ejecutar POST /fruits
+        mockMvc.perform(post("/fruits")                              // Endpoint
+                        .contentType(MediaType.APPLICATION_JSON)     // Tipo de contenido
+                        .content(objectMapper.writeValueAsString(request))) // Cuerpo JSON
+                .andExpect(status().isCreated())                     // HTTP 201
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id", is(1)))                  // Campo id = 1
+                .andExpect(jsonPath("$.name", is("Apple")))          // Campo name = Apple
+                .andExpect(jsonPath("$.weightInKilos", is(5)));      // Campo weightInKilos = 5
+    }
+
+    @Test
+    @DisplayName("POST /fruits should return 400 when name is blank")
+    void createFruit_ShouldReturn400_WhenNameBlank() throws Exception {
+        // Arrange: DTO con nombre inválido (vacío)
+        FruitRequestDTO invalidRequest = new FruitRequestDTO("", 5);
+
+        // Act + Assert
+        mockMvc.perform(post("/fruits")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())  // HTTP 400
+                .andExpect(jsonPath("$.name", is("Name cannot be blank")));  // Mensaje de validación
+    }
+
+    @Test
+    @DisplayName("POST /fruits should return 400 when weight is not positive")
+    void createFruit_ShouldReturn400_WhenWeightNotPositive() throws Exception{
+        // Arrange: DTO con peso inválido
+        FruitRequestDTO invalidRequest = new FruitRequestDTO("Apple",-5);
+
+        //Act + Assert
+        mockMvc.perform(post("/fruits")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.weighInKilos", is("Weight must be positive")));
+    }
+
+}
