@@ -9,10 +9,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 // Indica que esta clase es un controlador REST (los métodos devuelven JSON)
 @RestController
@@ -34,5 +33,12 @@ public class FruitController {
         // Devuelve HTTP 201 Created con el DTO de respuesta en el cuerpo
         return ResponseEntity.status(HttpStatus.CREATED).body(createdFruit);
     }
+
+    @GetMapping
+    public ResponseEntity<List<FruitResponseDTO>> getAllFruits(){
+        return ResponseEntity.ok(service.getAllFruits());
+    }
+
+
 
 }
