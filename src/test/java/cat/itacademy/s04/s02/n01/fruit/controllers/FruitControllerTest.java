@@ -12,10 +12,14 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -82,6 +86,25 @@ class FruitControllerTest {
                 .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.weighInKilos", is("Weight must be positive")));
+    }
+
+    @Test
+    @DisplayName("GET /fruits should return 200 and a list of fruits")
+    void getAllFruits_ShouldReturn200AndList() throws Exception {
+        // Arrange: lista simulada de frutas
+        List<FruitResponseDTO> fruits = List.of(
+                new FruitResponseDTO(1L, "Apple", 5),
+                new FruitResponseDTO(2L, "Banana", 3)
+        );
+        when(fruitService.getAllFruits()).thenReturn(fruits);
+
+        // Act + Assert
+        mockMvc.perform(get("/fruits"))
+                .andExpect(status().isOk())                           // HTTP 200
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$", hasSize(2)))                // Lista de tamaño 2
+                .andExpect(jsonPath("$[0].name", is("Apple")))
+                .andExpect(jsonPath("$[1].name", is("Banana")));
     }
 
 }
