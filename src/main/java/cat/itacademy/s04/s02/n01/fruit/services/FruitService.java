@@ -37,7 +37,7 @@ public class FruitService {
     public FruitResponseDTO updateFruit(long id, FruitRequestDTO request) {
         Fruit fruit = repository.findById(id).orElseThrow(() -> new FruitNotFoundException("Fruit not found with id: " + id));
         fruit.setName(request.name());
-        fruit.setWeightInKilos(request.weighInKilos());
+        fruit.setWeightInKilos(request.weightInKilos());
         return mapper.toDto(repository.save(fruit));
     }
 
