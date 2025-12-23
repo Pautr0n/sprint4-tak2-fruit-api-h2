@@ -120,5 +120,22 @@ class FruitControllerTest {
                 .andExpect(jsonPath("$", hasSize(0)));               // Lista vacía
     }
 
+    @Test
+    @DisplayName("GET /fruits/{id} should return 200 when fruit exists")
+    void getFruitById_ShouldReturn200_WhenFound() throws Exception {
+        // Arrange
+        FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5);
+        when(fruitService.getFruitById(1L)).thenReturn(response);
+
+        // Act + Assert
+        mockMvc.perform(get("/fruits/{id}", 1L))
+                .andExpect(status().isOk())                           // HTTP 200
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.name", is("Apple")));
+    }
+
+
+
 
 }
