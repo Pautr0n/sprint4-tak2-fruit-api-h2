@@ -18,10 +18,10 @@ import java.util.List;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // Crea un contexto de test solo para la capa web (controller, filters, etc.)
@@ -149,7 +149,40 @@ class FruitControllerTest {
         // Si quieres, también puedes comprobar el JSON de error cuando tengas el GlobalExceptionHandler
     }
 
+    @Test
+    @DisplayName("PUT /fruits/{id} should return 200 and updated fruit when exists")
+    void updateFruit_ShouldReturn200_WhenFound() throws Exception {
+        //Arrange:
+        FruitRequestDTO updateRequest = new FruitRequestDTO("Apple Premium", 10);
+        FruitResponseDTO updatedFruit = new FruitResponseDTO(1L, "Apple Premium", 10);
 
+        when(fruitService.updateFruit(eq(1L),any(FruitRequestDTO.class))).thenReturn(updatedFruit);
+        mockMvc.perform(put("/fruits/{id}", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateRequest)))
+                .andExpect(status().isOk())                           // HTTP 200
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.name", is("Apple Premium")))
+                .andExpect(jsonPath("$.weightInKilos", is(10)));
+
+
+    }
+
+    @Test
+    @DisplayName("PUT /fruits/{id} should return 404 when fruit not found")
+    void updateFruit_ShouldReturn404_WhenNotFound() throws Exception {
+        // Arrange
+        FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10);
+
+        when(fruitService.updateFruit(eq(999L), any(FruitRequestDTO.class)))
+                .thenThrow(new FruitNotFoundException("Fruit not found with id: 999"));
+
+        // Act + Assert
+        mockMvc.perform(put("/fruits/{id}", 999L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound());                    // HTTP 404
+    }
 
 
 }
