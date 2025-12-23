@@ -2,6 +2,7 @@ package cat.itacademy.s04.s02.n01.fruit.controllers;
 
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
+import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.FruitService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -133,6 +134,19 @@ class FruitControllerTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id", is(1)))
                 .andExpect(jsonPath("$.name", is("Apple")));
+    }
+
+    @Test
+    @DisplayName("GET /fruits/{id} should return 404 when fruit not found")
+    void getFruitById_ShouldReturn404_WhenNotFound() throws Exception {
+        // Arrange: el service lanza FruitNotFoundException
+        when(fruitService.getFruitById(999L))
+                .thenThrow(new FruitNotFoundException("Fruit not found with id: 999"));
+
+        // Act + Assert
+        mockMvc.perform(get("/fruits/{id}", 999L))
+                .andExpect(status().isNotFound());                    // HTTP 404
+        // Si quieres, también puedes comprobar el JSON de error cuando tengas el GlobalExceptionHandler
     }
 
 
