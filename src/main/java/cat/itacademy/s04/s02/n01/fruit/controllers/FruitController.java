@@ -51,5 +51,12 @@ public class FruitController {
         return ResponseEntity.ok(service.updateFruit(id,request));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteFruit(@PathVariable Long id){
+        service.deleteFruit(id);
+        // Devuelve HTTP 204 No Content (sin cuerpo de respuesta)
+        return ResponseEntity.noContent().build();
+    }
+
 
 }
