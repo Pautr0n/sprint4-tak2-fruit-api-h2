@@ -39,6 +39,13 @@ public class FruitController {
         return ResponseEntity.ok(service.getAllFruits());
     }
 
+    // Indica que este método responde a GET /fruits/{id}
+    @GetMapping("/{id}")
+    // @PathVariable vincula el valor {id} de la URL con el parámetro Long id
+    public ResponseEntity<FruitResponseDTO> getFruitById(@PathVariable Long id){
+        return ResponseEntity.ok(service.getFruitById(id));
+    }
+
 
 
 }
