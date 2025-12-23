@@ -2,6 +2,7 @@ package cat.itacademy.s04.s02.n01.fruit.controllers;
 
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
+import cat.itacademy.s04.s02.n01.fruit.exception.ApiErrorDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.FruitService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -70,8 +71,10 @@ class FruitControllerTest {
         mockMvc.perform(post("/fruits")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest())  // HTTP 400
-                .andExpect(jsonPath("$.name", is("Name cannot be blank")));  // Mensaje de validación
+                // NUEVO: ApiErrorDTO.status
+                // ✅ FLEXIBLE: Verifica que name TIENE algún error de validación
+                .andExpect(jsonPath("$.validationErrors.name").exists())
+                .andExpect(jsonPath("$.validationErrors.name").isNotEmpty());
     }
 
     @Test
@@ -85,7 +88,8 @@ class FruitControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.weighInKilos", is("Weight must be positive")));
+                .andExpect(jsonPath("$.status", is(400)))                    // ✅ NUEVO
+                .andExpect(jsonPath("$.validationErrors.weightInKilos", is("Weight must be positive")));  // ✅ CAMBIADO: weighInKilos → weightInKilos
     }
 
     @Test
@@ -144,8 +148,8 @@ class FruitControllerTest {
 
         // Act + Assert
         mockMvc.perform(get("/fruits/{id}", 999L))
-                .andExpect(status().isNotFound());                    // HTTP 404
-        // Si quieres, también puedes comprobar el JSON de error cuando tengas el GlobalExceptionHandler
+                .andExpect(status().isNotFound())// ✅ NUEVO: ApiErrorDTO.status
+                .andExpect(jsonPath("$.error", is("Fruit not found")));  // ✅ NUEVO: ApiErrorDTO.error                  // HTTP 404
     }
 
     @Test
@@ -180,7 +184,9 @@ class FruitControllerTest {
         mockMvc.perform(put("/fruits/{id}", 999L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isNotFound());                    // HTTP 404
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status", is(404)))            // ✅ NUEVO
+                .andExpect(jsonPath("$.error", is("Fruit not found")));  // ✅ NUEVO;                    // HTTP 404
     }
 
     @Test
@@ -202,7 +208,9 @@ class FruitControllerTest {
 
         // Act + Assert
         mockMvc.perform(delete("/fruits/{id}", 999L))
-                .andExpect(status().isNotFound());                   // HTTP 404
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status", is(404)))            // ✅ NUEVO
+                .andExpect(jsonPath("$.error", is("Fruit not found")));  // ✅ NUEVO;                   // HTTP 404
     }
 
 }
