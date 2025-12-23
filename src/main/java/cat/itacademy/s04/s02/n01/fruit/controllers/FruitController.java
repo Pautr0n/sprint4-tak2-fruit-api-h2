@@ -46,6 +46,10 @@ public class FruitController {
         return ResponseEntity.ok(service.getFruitById(id));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<FruitResponseDTO> updateFruit(@PathVariable Long id, @Valid @RequestBody FruitRequestDTO request){
+        return ResponseEntity.ok(service.updateFruit(id,request));
+    }
 
 
 }
