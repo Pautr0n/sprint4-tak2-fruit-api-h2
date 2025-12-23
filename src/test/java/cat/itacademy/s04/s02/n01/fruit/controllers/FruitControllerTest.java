@@ -107,4 +107,18 @@ class FruitControllerTest {
                 .andExpect(jsonPath("$[1].name", is("Banana")));
     }
 
+    @Test
+    @DisplayName("GET /fruits should return 200 and empty list when no fruits")
+    void getAllFruits_ShouldReturnEmptyList() throws Exception {
+        // Arrange
+        when(fruitService.getAllFruits()).thenReturn(List.of());
+
+        // Act + Assert
+        mockMvc.perform(get("/fruits"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$", hasSize(0)));               // Lista vacía
+    }
+
+
 }
