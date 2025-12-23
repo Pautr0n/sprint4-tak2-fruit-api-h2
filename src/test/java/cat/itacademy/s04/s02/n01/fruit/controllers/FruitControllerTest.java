@@ -19,8 +19,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -184,5 +183,26 @@ class FruitControllerTest {
                 .andExpect(status().isNotFound());                    // HTTP 404
     }
 
+    @Test
+    @DisplayName("DELETE /fruits/{id} should return 204 when fruit exists")
+    void deleteFruit_ShouldReturn204_WhenFound() throws Exception {
+        // Arrange: no hace falta stub, por defecto no hace nada
+
+        // Act + Assert
+        mockMvc.perform(delete("/fruits/{id}", 1L))
+                .andExpect(status().isNoContent());                  // HTTP 204
+    }
+
+    @Test
+    @DisplayName("DELETE /fruits/{id} should return 404 when fruit not found")
+    void deleteFruit_ShouldReturn404_WhenNotFound() throws Exception {
+        // Arrange: simulamos que el service lanza FruitNotFoundException
+        doThrow(new FruitNotFoundException("Fruit not found with id: 999"))
+                .when(fruitService).deleteFruit(999L);
+
+        // Act + Assert
+        mockMvc.perform(delete("/fruits/{id}", 999L))
+                .andExpect(status().isNotFound());                   // HTTP 404
+    }
 
 }
