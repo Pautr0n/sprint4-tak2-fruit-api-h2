@@ -22,4 +22,8 @@ public class Fruit {
     @Column(nullable = false) //indica que la columna no puede ser null.
     int weightInKilos;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provider_id", nullable = false)
+    private Provider provider;
+
 }
