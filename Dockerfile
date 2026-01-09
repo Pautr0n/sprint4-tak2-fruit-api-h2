@@ -10,11 +10,11 @@ WORKDIR /app
 # Copia solo pom.xml primero (cache de dependencias)
 COPY pom.xml .
 
-# Descarga dependencias (se cachea si pom.xml no cambia)
-RUN mvn dependency:go-offline -B
-
 # Copia TODO el código fuente
 COPY src ./src
+
+# Descarga dependencias (se cachea si pom.xml no cambia)
+RUN mvn dependency:go-offline -B
 
 # Compila → Genera JAR ejecutable en /target/
 RUN mvn clean package -DskipTests
