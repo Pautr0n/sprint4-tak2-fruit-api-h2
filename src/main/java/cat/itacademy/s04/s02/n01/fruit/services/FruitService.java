@@ -7,6 +7,7 @@ import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,14 +15,13 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class FruitService {
+
     private final FruitRepository repository;
     private final FruitMapper mapper;
 
     public FruitResponseDTO createFruit(FruitRequestDTO request) {
-        Fruit newFruit = new Fruit();
-        newFruit.setName(request.name());
-        newFruit.setWeightInKilos(request.weightInKilos());
-        Fruit savedFruit = repository.save(newFruit);
+        Fruit newFruit = mapper.toEntity(request);
+        newFruit = repository.save(newFruit);
         return mapper.toDto(newFruit);
     }
 
@@ -36,9 +36,8 @@ public class FruitService {
 
     public FruitResponseDTO updateFruit(long id, FruitRequestDTO request) {
         Fruit fruit = repository.findById(id).orElseThrow(() -> new FruitNotFoundException("Fruit not found with id: " + id));
-        fruit.setName(request.name());
-        fruit.setWeightInKilos(request.weightInKilos());
-        return mapper.toDto(repository.save(fruit));
+        fruit = repository.save(fruit);
+        return mapper.toDto(fruit);
     }
 
     public void deleteFruit(Long id) {
