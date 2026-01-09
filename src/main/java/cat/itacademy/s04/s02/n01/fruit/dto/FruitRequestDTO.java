@@ -9,5 +9,7 @@ public record FruitRequestDTO(@NotNull(message = "Name must be provided")
                               @NotNull(message = "Weight cannot be null")
                               @Positive(message = "Weight must be positive")
                               @Max(value = 1000, message = "Weight cannot exceed 1000 kg")
-                              int weightInKilos) {
+                              int weightInKilos,
+                              @Positive
+                              Long providerID) {
 }
