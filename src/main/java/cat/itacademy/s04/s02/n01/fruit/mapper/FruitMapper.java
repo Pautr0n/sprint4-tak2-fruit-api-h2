@@ -7,6 +7,7 @@ import cat.itacademy.s04.s02.n01.fruit.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,5 +30,7 @@ public interface FruitMapper {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Proveedor ID " + providerID + " no encontrado"));
     }
+
+    void updateEntity(@MappingTarget Fruit target, FruitRequestDTO source);
 
 }
