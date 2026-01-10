@@ -5,14 +5,18 @@ import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n01.fruit.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
+import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import jakarta.validation.ConstraintViolationException;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)         //activa mockito para tests
+@MockitoSettings(strictness = Strictness.LENIENT)
 class FruitServiceTest {
 
     @Mock                                   //Crea mocks falsos para dependencias
@@ -30,16 +35,42 @@ class FruitServiceTest {
     @Mock
     private FruitMapper mapper;             //Crea mocks falsos para dependencias
 
+    @Mock  // 🔧 NUEVO: ProviderRepository para validación
+    private ProviderRepository providerRepository;
+
     @InjectMocks
     private FruitService service;           //inyecta los mocks en el servicio real
 
+    private static Provider provider1, provider2;
+
+    // 🔧 DTOs actualizados con providerID
+    private FruitRequestDTO createRequestDTO() {
+        return new FruitRequestDTO("Apple", 5, 1L);  // providerID=1
+    }
+
+    @BeforeAll
+    static void setUp(){
+        provider1 = new Provider();
+        provider1.setId(1L);
+        provider1.setName("Frutas Ortiz");
+        provider1.setCountry("Spain");
+
+        provider2 = new Provider();
+        provider2.setId(2L);
+        provider2.setName("Ortiz Fruits");
+        provider2.setCountry("United Kingdom");
+    }
+
     @Test
     void createFruit_ShouldReturnFruitResponse() {
-        FruitRequestDTO request = new FruitRequestDTO("Apple", 5);
-        Fruit savedFruit = new Fruit(1L, "Apple", 5);
-        FruitResponseDTO expected = new FruitResponseDTO(1L, "Apple", 5);
+        FruitRequestDTO request = new FruitRequestDTO("Apple", 5, 1L);
+        Fruit fruitToSave = new Fruit (null, "Apple", 5, provider1);
+        Fruit savedFruit = new Fruit(1L, "Apple", 5,provider1);
+        FruitResponseDTO expected = new FruitResponseDTO(1L, "Apple", 5,1L);
 
         // Configurar comportamiento de los mocks
+        when(mapper.toEntity(request)).thenReturn(fruitToSave);
+        when(providerRepository.findById(1L)).thenReturn(Optional.of(provider1));
         when(repository.save(any(Fruit.class))).thenReturn(savedFruit);
         when(mapper.toDto(any(Fruit.class))).thenReturn(expected);
 
@@ -51,6 +82,8 @@ class FruitServiceTest {
         assertEquals("Apple", result.name());
         verify(repository, times(1)).save(any(Fruit.class));  // Verifica que se llamó save()
     }
+
+
 
     @Test
     void getAllFruits_ShouldReturnEmptyList_WhenNoFruits() {
@@ -67,15 +100,15 @@ class FruitServiceTest {
     @Test
     void getAllFruits_ShouldReturnAllFruits_WhenFruitsExist() {
         // ARRANGE
-        Fruit fruit1 = new Fruit(1L, "Apple", 5);
-        Fruit fruit2 = new Fruit(2L, "Banana", 3);
+        Fruit fruit1 = new Fruit(1L, "Apple", 5, provider1);
+        Fruit fruit2 = new Fruit(2L, "Banana", 3, provider2);
         List<Fruit> fruits = List.of(fruit1, fruit2);  // ← Iterable
 
         //cuando service.getAllFruits() llame a repository.findAll() devolverà esto:
         when(repository.findAll()).thenReturn(fruits);
         //cuando service.getAllFruits() haga el .map(mapper::toDto) devolverá esto:
-        when(mapper.toDto(fruit1)).thenReturn(new FruitResponseDTO(1L, "Apple", 5));
-        when(mapper.toDto(fruit2)).thenReturn(new FruitResponseDTO(2L, "Banana", 3));
+        when(mapper.toDto(fruit1)).thenReturn(new FruitResponseDTO(1L, "Apple", 5,1L));
+        when(mapper.toDto(fruit2)).thenReturn(new FruitResponseDTO(2L, "Banana", 3,2L));
 
         // ACT
         List<FruitResponseDTO> result = service.getAllFruits();
@@ -102,8 +135,8 @@ class FruitServiceTest {
 
     @Test
     void getFruitById_ShouldReturnFruitResponseDTO_WhenFound(){
-        Fruit requestedFruit = new Fruit(1L, "Apple", 5);
-        FruitResponseDTO expected = new FruitResponseDTO(1L, "Apple", 5);
+        Fruit requestedFruit = new Fruit(1L, "Apple", 5, provider1);
+        FruitResponseDTO expected = new FruitResponseDTO(1L, "Apple", 5,1L);
 
         //ARRANGE: Configurar mock para que encuentre la fruta
         when(repository.findById(1L)).thenReturn(Optional.of(requestedFruit));
@@ -118,7 +151,7 @@ class FruitServiceTest {
     void updateFruit_ShouldThrowException_WhenNotFound() {
         // ARRANGE
         Long fruitId = 999L;
-        FruitRequestDTO request = new FruitRequestDTO("Banana", 3);
+        FruitRequestDTO request = new FruitRequestDTO("Banana", 3, 1L);
 
         when(repository.findById(fruitId)).thenReturn(Optional.empty());
 
@@ -134,10 +167,10 @@ class FruitServiceTest {
     void updateFruit_ShouldUpdateFruit_WhenFound(){
         // ARRANGE
         Long fruitId = 1L;
-        FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10);
-        Fruit existingFruit = new Fruit(fruitId, "Apple", 5);
-        Fruit updatedFruit = new Fruit(fruitId, "Updated Apple", 10);
-        FruitResponseDTO expected = new FruitResponseDTO(fruitId, "Updated Apple", 10);
+        FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10,1L);
+        Fruit existingFruit = new Fruit(fruitId, "Apple", 5, provider1);
+        Fruit updatedFruit = new Fruit(fruitId, "Updated Apple", 10, provider1);
+        FruitResponseDTO expected = new FruitResponseDTO(fruitId, "Updated Apple", 10, 1L);
 
         when(repository.findById(fruitId)).thenReturn(Optional.of(existingFruit));
         when(repository.save(any(Fruit.class))).thenReturn(updatedFruit);
