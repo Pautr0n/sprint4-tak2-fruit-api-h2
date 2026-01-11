@@ -1,0 +1,45 @@
+package cat.itacademy.s04.s02.n01.fruit.services;
+
+import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
+import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
+import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.mapper.ProviderMapper;
+import cat.itacademy.s04.s02.n01.fruit.model.Provider;
+import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ProviderService {
+
+    private final ProviderRepository providerRepository;
+    private final ProviderMapper providerMapper;
+
+    /**
+     * Crea un nuevo proveedor en el sistema.
+     *
+     * @param request DTO con los datos del proveedor (name, country)
+     * @return ProviderResponseDTO con los datos del proveedor creado
+     * @throws DuplicateProviderException si ya existe un proveedor con ese nombre
+     */
+    public ProviderResponseDTO createProvider(ProviderRequestDTO request) {
+        // 1️⃣ Validar que no existe un proveedor con ese nombre
+        if (providerRepository.existsByName(request.name())) {
+            throw new DuplicateProviderException(
+                    "Provider with name '" + request.name() + "' already exists"
+            );
+        }
+
+        // 2️⃣ Convertir DTO a entidad usando el mapper
+        Provider provider = providerMapper.toEntity(request);
+
+        // 3️⃣ Guardar en la base de datos
+        provider = providerRepository.save(provider);
+
+        // 4️⃣ Convertir la entidad guardada a DTO de respuesta
+        return providerMapper.toResponseDTO(provider);
+    }
+}
