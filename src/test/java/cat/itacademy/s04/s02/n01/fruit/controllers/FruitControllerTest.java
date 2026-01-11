@@ -2,12 +2,12 @@ package cat.itacademy.s04.s02.n01.fruit.controllers;
 
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
-import cat.itacademy.s04.s02.n01.fruit.exception.ApiErrorDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.FruitService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -20,7 +20,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -31,6 +32,7 @@ class FruitControllerTest {
     // MockMvc permite simular peticiones HTTP a los endpoints del controller
     @Autowired
     private MockMvc mockMvc;
+
 
     // Crea un mock del servicio, que será inyectado en el controller
     @MockBean
@@ -44,8 +46,8 @@ class FruitControllerTest {
     @DisplayName("POST /fruits should return 201 and created fruit")
     void createFruit_ShouldReturn201AndFruit() throws Exception {
         // Arrange: DTO de entrada y respuesta simulada
-        FruitRequestDTO request = new FruitRequestDTO("Apple", 5);
-        FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5);
+        FruitRequestDTO request = new FruitRequestDTO("Apple", 5, 1L);
+        FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5, 1L);
 
         // Cuando el service reciba cualquier FruitRequestDTO, devolverá el response
         when(fruitService.createFruit(any(FruitRequestDTO.class))).thenReturn(response);
@@ -65,7 +67,7 @@ class FruitControllerTest {
     @DisplayName("POST /fruits should return 400 when name is blank")
     void createFruit_ShouldReturn400_WhenNameBlank() throws Exception {
         // Arrange: DTO con nombre inválido (vacío)
-        FruitRequestDTO invalidRequest = new FruitRequestDTO("", 5);
+        FruitRequestDTO invalidRequest = new FruitRequestDTO("", 5, 1L);
 
         // Act + Assert
         mockMvc.perform(post("/fruits")
@@ -79,14 +81,14 @@ class FruitControllerTest {
 
     @Test
     @DisplayName("POST /fruits should return 400 when weight is not positive")
-    void createFruit_ShouldReturn400_WhenWeightNotPositive() throws Exception{
+    void createFruit_ShouldReturn400_WhenWeightNotPositive() throws Exception {
         // Arrange: DTO con peso inválido
-        FruitRequestDTO invalidRequest = new FruitRequestDTO("Apple",-5);
+        FruitRequestDTO invalidRequest = new FruitRequestDTO("Apple", -5, 1L);
 
         //Act + Assert
         mockMvc.perform(post("/fruits")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(invalidRequest)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)))                    // ✅ NUEVO
                 .andExpect(jsonPath("$.validationErrors.weightInKilos", is("Weight must be positive")));  // ✅ CAMBIADO: weighInKilos → weightInKilos
@@ -97,8 +99,8 @@ class FruitControllerTest {
     void getAllFruits_ShouldReturn200AndList() throws Exception {
         // Arrange: lista simulada de frutas
         List<FruitResponseDTO> fruits = List.of(
-                new FruitResponseDTO(1L, "Apple", 5),
-                new FruitResponseDTO(2L, "Banana", 3)
+                new FruitResponseDTO(1L, "Apple", 5, 1L),
+                new FruitResponseDTO(2L, "Banana", 3, 1L)
         );
         when(fruitService.getAllFruits()).thenReturn(fruits);
 
@@ -128,7 +130,7 @@ class FruitControllerTest {
     @DisplayName("GET /fruits/{id} should return 200 when fruit exists")
     void getFruitById_ShouldReturn200_WhenFound() throws Exception {
         // Arrange
-        FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5);
+        FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5, 1L);
         when(fruitService.getFruitById(1L)).thenReturn(response);
 
         // Act + Assert
@@ -156,10 +158,10 @@ class FruitControllerTest {
     @DisplayName("PUT /fruits/{id} should return 200 and updated fruit when exists")
     void updateFruit_ShouldReturn200_WhenFound() throws Exception {
         //Arrange:
-        FruitRequestDTO updateRequest = new FruitRequestDTO("Apple Premium", 10);
-        FruitResponseDTO updatedFruit = new FruitResponseDTO(1L, "Apple Premium", 10);
+        FruitRequestDTO updateRequest = new FruitRequestDTO("Apple Premium", 10, 1L);
+        FruitResponseDTO updatedFruit = new FruitResponseDTO(1L, "Apple Premium", 10, 1L);
 
-        when(fruitService.updateFruit(eq(1L),any(FruitRequestDTO.class))).thenReturn(updatedFruit);
+        when(fruitService.updateFruit(eq(1L), any(FruitRequestDTO.class))).thenReturn(updatedFruit);
         mockMvc.perform(put("/fruits/{id}", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
@@ -175,7 +177,7 @@ class FruitControllerTest {
     @DisplayName("PUT /fruits/{id} should return 404 when fruit not found")
     void updateFruit_ShouldReturn404_WhenNotFound() throws Exception {
         // Arrange
-        FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10);
+        FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10, 1L);
 
         when(fruitService.updateFruit(eq(999L), any(FruitRequestDTO.class)))
                 .thenThrow(new FruitNotFoundException("Fruit not found with id: 999"));
