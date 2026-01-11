@@ -281,5 +281,149 @@ public class ProviderServiceTest {
         verify(providerRepository).findById(providerId);
         verify(providerMapper).toResponseDTO(provider);
     }
+
+    @Test
+    void updateProvider_WithValidData_ShouldReturnUpdatedProvider() {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO updateRequest = new ProviderRequestDTO("FrutasDelNorte", "Francia");
+
+        // Proveedor existente en BD
+        Provider existingProvider = new Provider();
+        existingProvider.setId(providerId);
+        existingProvider.setName("FrutasDelSur");
+        existingProvider.setCountry("España");
+        existingProvider.setFruits(new ArrayList<>());
+
+        // Proveedor después de la actualización
+        Provider updatedProvider = new Provider();
+        updatedProvider.setId(providerId);
+        updatedProvider.setName("FrutasDelNorte");
+        updatedProvider.setCountry("Francia");
+        updatedProvider.setFruits(new ArrayList<>());
+
+        ProviderResponseDTO expectedResponse = new ProviderResponseDTO(
+                1L,
+                "FrutasDelNorte",
+                "Francia",
+                0L
+        );
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(existingProvider));
+        when(providerRepository.existsByName("FrutasDelNorte")).thenReturn(false);
+        when(providerRepository.save(existingProvider)).thenReturn(updatedProvider);
+        when(providerMapper.toResponseDTO(updatedProvider)).thenReturn(expectedResponse);
+
+        // Act
+        ProviderResponseDTO result = providerService.updateProvider(providerId, updateRequest);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1L, result.id());
+        assertEquals("FrutasDelNorte", result.name());
+        assertEquals("Francia", result.Country());
+
+        // Verify
+        verify(providerRepository).findById(providerId);
+        verify(providerRepository).existsByName("FrutasDelNorte");
+        verify(providerRepository).save(existingProvider);
+        verify(providerMapper).toResponseDTO(updatedProvider);
+    }
+
+    @Test
+    @DisplayName("❌ Debe lanzar ProviderNotFoundException cuando el ID no existe")
+    void updateProvider_WhenIdDoesNotExist_ShouldThrowNotFoundException() {
+        // Arrange
+        Long nonExistentId = 999L;
+        ProviderRequestDTO updateRequest = new ProviderRequestDTO("NuevoNombre", "Italia");
+
+        when(providerRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        ProviderNotFoundException exception = assertThrows(
+                ProviderNotFoundException.class,
+                () -> providerService.updateProvider(nonExistentId, updateRequest)
+        );
+
+        assertTrue(exception.getMessage().contains("999"));
+
+        // Verify: NO se deben ejecutar más operaciones
+        verify(providerRepository).findById(nonExistentId);
+        verify(providerRepository, never()).existsByName(any());
+        verify(providerRepository, never()).save(any());
+    }
+
+    @Test
+    void updateProvider_WhenNewNameAlreadyExists_ShouldThrowDuplicateException() {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO updateRequest = new ProviderRequestDTO("NombreExistente", "Portugal");
+
+        // Proveedor que queremos actualizar
+        Provider existingProvider = new Provider();
+        existingProvider.setId(providerId);
+        existingProvider.setName("FrutasDelSur");
+        existingProvider.setCountry("España");
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(existingProvider));
+        when(providerRepository.existsByName("NombreExistente")).thenReturn(true);
+
+        // Act & Assert
+        DuplicateProviderException exception = assertThrows(
+                DuplicateProviderException.class,
+                () -> providerService.updateProvider(providerId, updateRequest)
+        );
+
+        assertTrue(exception.getMessage().contains("NombreExistente"));
+
+        // Verify: NO se debe guardar
+        verify(providerRepository).findById(providerId);
+        verify(providerRepository).existsByName("NombreExistente");
+        verify(providerRepository, never()).save(any());
+    }
+
+    @Test
+    void updateProvider_WhenKeepingSameName_ShouldAllowUpdate() {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO updateRequest = new ProviderRequestDTO("FrutasDelSur", "Italia");
+
+        Provider existingProvider = new Provider();
+        existingProvider.setId(providerId);
+        existingProvider.setName("FrutasDelSur");
+        existingProvider.setCountry("España");
+        existingProvider.setFruits(new ArrayList<>());
+
+        Provider updatedProvider = new Provider();
+        updatedProvider.setId(providerId);
+        updatedProvider.setName("FrutasDelSur");
+        updatedProvider.setCountry("Italia");
+        updatedProvider.setFruits(new ArrayList<>());
+
+        ProviderResponseDTO expectedResponse = new ProviderResponseDTO(
+                1L,
+                "FrutasDelSur",
+                "Italia",
+                0L
+        );
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(existingProvider));
+        // NO llamamos a existsByName porque el nombre no cambió
+        when(providerRepository.save(existingProvider)).thenReturn(updatedProvider);
+        when(providerMapper.toResponseDTO(updatedProvider)).thenReturn(expectedResponse);
+
+        // Act
+        ProviderResponseDTO result = providerService.updateProvider(providerId, updateRequest);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("FrutasDelSur", result.name());
+        assertEquals("Italia", result.Country());
+
+        // Verify: NO se debe validar duplicado porque el nombre no cambió
+        verify(providerRepository).findById(providerId);
+        verify(providerRepository, never()).existsByName(any());
+        verify(providerRepository).save(existingProvider);
+    }
 }
 
