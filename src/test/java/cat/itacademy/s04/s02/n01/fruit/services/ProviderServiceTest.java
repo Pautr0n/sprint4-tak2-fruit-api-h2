@@ -331,7 +331,6 @@ public class ProviderServiceTest {
     }
 
     @Test
-    @DisplayName("❌ Debe lanzar ProviderNotFoundException cuando el ID no existe")
     void updateProvider_WhenIdDoesNotExist_ShouldThrowNotFoundException() {
         // Arrange
         Long nonExistentId = 999L;

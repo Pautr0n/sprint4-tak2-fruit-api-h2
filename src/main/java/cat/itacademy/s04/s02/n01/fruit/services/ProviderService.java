@@ -76,5 +76,40 @@ public class ProviderService {
         return providerMapper.toResponseDTO(provider);
     }
 
+    /**
+     * Actualiza los datos de un proveedor existente.
+     *
+     * @param id ID del proveedor a actualizar
+     * @param request DTO con los nuevos datos (name, country)
+     * @return ProviderResponseDTO con los datos actualizados
+     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
+     * @throws DuplicateProviderException si el nuevo nombre ya está en uso por otro proveedor
+     */
+    public ProviderResponseDTO updateProvider(Long id, ProviderRequestDTO request) {
+        // 1️⃣ Buscar el proveedor existente
+        Provider existingProvider = providerRepository.findById(id)
+                .orElseThrow(() -> new ProviderNotFoundException(
+                        "Provider not found with id: " + id
+                ));
+
+        // 2️⃣ Validar nombre duplicado SOLO si cambió el nombre
+        if (!existingProvider.getName().equals(request.name())) {
+            if (providerRepository.existsByName(request.name())) {
+                throw new DuplicateProviderException(
+                        "Provider with name '" + request.name() + "' already exists"
+                );
+            }
+        }
+
+        // 3️⃣ Actualizar los campos del proveedor
+        existingProvider.setName(request.name());
+        existingProvider.setCountry(request.country());
+
+        // 4️⃣ Guardar cambios en la base de datos
+        Provider updatedProvider = providerRepository.save(existingProvider);
+
+        // 5️⃣ Mapear y retornar el DTO de respuesta
+        return providerMapper.toResponseDTO(updatedProvider);
+    }
 
 }
