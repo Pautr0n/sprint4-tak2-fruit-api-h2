@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -42,4 +44,18 @@ public class ProviderService {
         // 4️⃣ Convertir la entidad guardada a DTO de respuesta
         return providerMapper.toResponseDTO(provider);
     }
+
+    /**
+     * Obtiene todos los proveedores registrados en el sistema.
+     *
+     * @return Lista de ProviderResponseDTO (vacía si no hay proveedores)
+     */
+    @Transactional(readOnly = true)
+    public List<ProviderResponseDTO> getAllProviders() {
+        return providerRepository.findAll()
+                .stream()
+                .map(providerMapper::toResponseDTO)
+                .toList();
+    }
+
 }
