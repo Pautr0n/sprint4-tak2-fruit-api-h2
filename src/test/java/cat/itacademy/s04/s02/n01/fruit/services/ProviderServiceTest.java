@@ -14,6 +14,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -92,6 +95,83 @@ public class ProviderServiceTest {
         verify(providerRepository).existsByName("FrutasDelSur");
         verify(providerRepository, never()).save(any());
         verify(providerMapper, never()).toEntity(any());
+    }
+
+    @Test
+    void getAllProviders_WhenNoProviders_ShouldReturnEmptyList() {
+        // Arrange: Repositorio vacío
+        when(providerRepository.findAll()).thenReturn(List.of());
+
+        // Act
+        List<ProviderResponseDTO> result = providerService.getAllProviders();
+
+        // Assert
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        // Verify
+        verify(providerRepository).findAll();
+    }
+
+    @Test
+    void getAllProviders_WhenProvidersExist_ShouldReturnProviderList() {
+        // Arrange: Creamos 3 proveedores simulados
+        Provider provider1 = new Provider();
+        provider1.setId(1L);
+        provider1.setName("FrutasDelSur");
+        provider1.setCountry("España");
+        provider1.setFruits(new ArrayList<>());
+
+        Provider provider2 = new Provider();
+        provider2.setId(2L);
+        provider2.setName("TropicalFruits");
+        provider2.setCountry("Colombia");
+        provider2.setFruits(new ArrayList<>());
+
+        Provider provider3 = new Provider();
+        provider3.setId(3L);
+        provider3.setName("NordicBerries");
+        provider3.setCountry("Suecia");
+        provider3.setFruits(new ArrayList<>());
+
+        List<Provider> providers = List.of(provider1, provider2, provider3);
+
+        // DTOs de respuesta esperados
+        ProviderResponseDTO dto1 = new ProviderResponseDTO(1L, "FrutasDelSur", "España", 0L);
+        ProviderResponseDTO dto2 = new ProviderResponseDTO(2L, "TropicalFruits", "Colombia", 0L);
+        ProviderResponseDTO dto3 = new ProviderResponseDTO(3L, "NordicBerries", "Suecia", 0L);
+
+        // Configuramos los mocks
+        when(providerRepository.findAll()).thenReturn(providers);
+        when(providerMapper.toResponseDTO(provider1)).thenReturn(dto1);
+        when(providerMapper.toResponseDTO(provider2)).thenReturn(dto2);
+        when(providerMapper.toResponseDTO(provider3)).thenReturn(dto3);
+
+        // Act
+        List<ProviderResponseDTO> result = providerService.getAllProviders();
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(3, result.size());
+
+        // Verificamos el primer proveedor
+        assertEquals(1L, result.get(0).id());
+        assertEquals("FrutasDelSur", result.get(0).name());
+        assertEquals("España", result.get(0).Country());
+
+        // Verificamos el segundo proveedor
+        assertEquals(2L, result.get(1).id());
+        assertEquals("TropicalFruits", result.get(1).name());
+        assertEquals("Colombia", result.get(1).Country());
+
+        // Verificamos el tercer proveedor
+        assertEquals(3L, result.get(2).id());
+        assertEquals("NordicBerries", result.get(2).name());
+        assertEquals("Suecia", result.get(2).Country());
+
+        // Verify
+        verify(providerRepository).findAll();
+        verify(providerMapper, times(3)).toResponseDTO(any(Provider.class));
     }
 }
 
