@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n01.fruit.services;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.ProviderMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
@@ -57,5 +58,23 @@ public class ProviderService {
                 .map(providerMapper::toResponseDTO)
                 .toList();
     }
+
+    /**
+     * Obtiene un proveedor específico por su ID.
+     *
+     * @param id ID del proveedor a buscar
+     * @return ProviderResponseDTO con los datos del proveedor
+     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
+     */
+    @Transactional(readOnly = true)
+    public ProviderResponseDTO getProviderById(Long id) {
+        Provider provider = providerRepository.findById(id)
+                .orElseThrow(() -> new ProviderNotFoundException(
+                        "Provider not found with id: " + id
+                ));
+
+        return providerMapper.toResponseDTO(provider);
+    }
+
 
 }
