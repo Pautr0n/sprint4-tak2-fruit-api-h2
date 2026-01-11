@@ -97,4 +97,43 @@ public class GlobalExcpetionHandler {
 
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+    @ExceptionHandler(ProviderNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleProviderNotFound(ProviderNotFoundException ex, WebRequest request) {
+        ApiErrorDTO errorDTO = new ApiErrorDTO(
+                LocalDateTime.now(),
+                HttpStatus.NOT_FOUND.value(),
+                "Provider not found",
+                ex.getMessage(),
+                request.getDescription(false),
+                Map.of()
+        );
+        return new ResponseEntity<>(errorDTO, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(DuplicateProviderException.class)
+    public ResponseEntity<ApiErrorDTO> handleDuplicateProvider(DuplicateProviderException ex, WebRequest request) {
+        ApiErrorDTO errorDTO = new ApiErrorDTO(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                "Duplicate provider",
+                ex.getMessage(),
+                request.getDescription(false),
+                Map.of()
+        );
+        return new ResponseEntity<>(errorDTO, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ProviderHasFruitsException.class)
+    public ResponseEntity<ApiErrorDTO> handleProviderHasFruits(ProviderHasFruitsException ex, WebRequest request) {
+        ApiErrorDTO errorDTO = new ApiErrorDTO(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                "Provider has associated fruits",
+                ex.getMessage(),
+                request.getDescription(false),
+                Map.of()
+        );
+        return new ResponseEntity<>(errorDTO, HttpStatus.CONFLICT);
+    }
 }
