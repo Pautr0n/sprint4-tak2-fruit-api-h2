@@ -3,7 +3,9 @@ package cat.itacademy.s04.s02.n01.fruit.services;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.ProviderMapper;
+import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -172,6 +175,111 @@ public class ProviderServiceTest {
         // Verify
         verify(providerRepository).findAll();
         verify(providerMapper, times(3)).toResponseDTO(any(Provider.class));
+    }
+
+    @Test
+    void getProviderById_WhenIdExists_ShouldReturnProvider() {
+        // Arrange
+        Long providerId = 1L;
+        Provider provider = new Provider();
+        provider.setId(providerId);
+        provider.setName("FrutasDelSur");
+        provider.setCountry("España");
+        provider.setFruits(new ArrayList<>());
+
+        ProviderResponseDTO expectedResponse = new ProviderResponseDTO(
+                1L,
+                "FrutasDelSur",
+                "España",
+                0L
+        );
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(provider));
+        when(providerMapper.toResponseDTO(provider)).thenReturn(expectedResponse);
+
+        // Act
+        ProviderResponseDTO result = providerService.getProviderById(providerId);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1L, result.id());
+        assertEquals("FrutasDelSur", result.name());
+        assertEquals("España", result.Country());
+        assertEquals(0L, result.fruitsCount());
+
+        // Verify
+        verify(providerRepository).findById(providerId);
+        verify(providerMapper).toResponseDTO(provider);
+    }
+
+    @Test
+    void getProviderById_WhenIdDoesNotExist_ShouldThrowNotFoundException() {
+        // Arrange
+        Long nonExistentId = 999L;
+        when(providerRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        ProviderNotFoundException exception = assertThrows(
+                ProviderNotFoundException.class,
+                () -> providerService.getProviderById(nonExistentId)
+        );
+
+        // Verificamos que el mensaje contiene el ID
+        assertTrue(exception.getMessage().contains("999"));
+
+        // Verify: NO se debe llamar al mapper si no existe
+        verify(providerRepository).findById(nonExistentId);
+        verify(providerMapper, never()).toResponseDTO(any());
+    }
+
+    @Test
+    void getProviderById_WhenProviderHasFruits_ShouldReturnWithFruitsCount() {
+        // Arrange
+        Long providerId = 5L;
+
+        Provider provider = new Provider();
+        provider.setId(providerId);
+        provider.setName("TropicalFruits");
+        provider.setCountry("Colombia");
+
+        // Simulamos 3 frutas asociadas
+        Fruit fruit1 = new Fruit();
+        fruit1.setId(1L);
+        fruit1.setName("Mango");
+
+        Fruit fruit2 = new Fruit();
+        fruit2.setId(2L);
+        fruit2.setName("Papaya");
+
+        Fruit fruit3 = new Fruit();
+        fruit3.setId(3L);
+        fruit3.setName("Maracuyá");
+
+        provider.setFruits(List.of(fruit1, fruit2, fruit3));
+
+        ProviderResponseDTO expectedResponse = new ProviderResponseDTO(
+                5L,
+                "TropicalFruits",
+                "Colombia",
+                3L  // 3 frutas asociadas
+        );
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(provider));
+        when(providerMapper.toResponseDTO(provider)).thenReturn(expectedResponse);
+
+        // Act
+        ProviderResponseDTO result = providerService.getProviderById(providerId);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(5L, result.id());
+        assertEquals("TropicalFruits", result.name());
+        assertEquals("Colombia", result.Country());
+        assertEquals(3L, result.fruitsCount());  // ¡Verifica el conteo!
+
+        // Verify
+        verify(providerRepository).findById(providerId);
+        verify(providerMapper).toResponseDTO(provider);
     }
 }
 
