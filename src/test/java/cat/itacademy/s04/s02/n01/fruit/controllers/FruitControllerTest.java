@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n01.fruit.controllers;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.FruitService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -20,8 +21,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -214,5 +214,112 @@ class FruitControllerTest {
                 .andExpect(jsonPath("$.status", is(404)))            // ✅ NUEVO
                 .andExpect(jsonPath("$.error", is("Fruit not found")));  // ✅ NUEVO;                   // HTTP 404
     }
+
+
+    @Test
+    @DisplayName("✅ GET /fruits?providerId={id} - Debe retornar frutas del proveedor cuando existe")
+    void getFruitsByProvider_WhenProviderExists_ShouldReturn200WithFruits() throws Exception {
+        // Arrange
+        Long providerId = 5L;
+        FruitResponseDTO fruit1 = new FruitResponseDTO(1L, "Mango", 10, 5L);
+        FruitResponseDTO fruit2 = new FruitResponseDTO(2L, "Papaya", 15, 5L);
+        FruitResponseDTO fruit3 = new FruitResponseDTO(3L, "Maracuyá", 8, 5L);
+
+        when(fruitService.getFruitsByProviderId(providerId))
+                .thenReturn(List.of(fruit1, fruit2, fruit3));
+
+        // Act & Assert
+        mockMvc.perform(get("/fruits")
+                        .param("providerId", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(3))
+                // Verificar primera fruta
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("Mango"))
+                .andExpect(jsonPath("$[0].weightInKilos").value(10))
+                .andExpect(jsonPath("$[0].providerID").value(5))
+                // Verificar segunda fruta
+                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].name").value("Papaya"))
+                .andExpect(jsonPath("$[1].providerID").value(5))
+                // Verificar tercera fruta
+                .andExpect(jsonPath("$[2].id").value(3))
+                .andExpect(jsonPath("$[2].name").value("Maracuyá"))
+                .andExpect(jsonPath("$[2].providerID").value(5));
+
+        verify(fruitService).getFruitsByProviderId(5L);
+    }
+
+    @Test
+    @DisplayName("✅ GET /fruits?providerId={id} - Debe retornar lista vacía cuando proveedor no tiene frutas")
+    void getFruitsByProvider_WhenProviderHasNoFruits_ShouldReturn200WithEmptyList() throws Exception {
+        // Arrange
+        Long providerId = 10L;
+        when(fruitService.getFruitsByProviderId(providerId)).thenReturn(List.of());
+
+        // Act & Assert
+        mockMvc.perform(get("/fruits")
+                        .param("providerId", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(fruitService).getFruitsByProviderId(10L);
+    }
+
+    @Test
+    @DisplayName("❌ GET /fruits?providerId={id} - Debe retornar 404 cuando el proveedor no existe")
+    void getFruitsByProvider_WhenProviderDoesNotExist_ShouldReturn404NotFound() throws Exception {
+        // Arrange
+        Long nonExistentProviderId = 999L;
+        when(fruitService.getFruitsByProviderId(nonExistentProviderId))
+                .thenThrow(new ProviderNotFoundException("Provider not found with id: 999"));
+
+        // Act & Assert
+        mockMvc.perform(get("/fruits")
+                        .param("providerId", "999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Provider not found"))
+                .andExpect(jsonPath("$.message").value("Provider not found with id: 999"));
+
+        verify(fruitService).getFruitsByProviderId(999L);
+    }
+
+    @Test
+    @DisplayName("✅ GET /fruits - Debe retornar todas las frutas cuando NO hay parámetro providerId")
+    void getAllFruits_WithoutProviderIdParam_ShouldReturnAllFruits() throws Exception {
+        // Arrange
+        FruitResponseDTO fruit1 = new FruitResponseDTO(1L, "Manzana", 5, 1L);
+        FruitResponseDTO fruit2 = new FruitResponseDTO(2L, "Banana", 3, 2L);
+        FruitResponseDTO fruit3 = new FruitResponseDTO(3L, "Naranja", 7, 1L);
+
+        when(fruitService.getAllFruits()).thenReturn(List.of(fruit1, fruit2, fruit3));
+
+        // Act & Assert
+        mockMvc.perform(get("/fruits"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(3));
+
+        // Verify: Se llama a getAllFruits, NO a getFruitsByProviderId
+        verify(fruitService).getAllFruits();
+        verify(fruitService, never()).getFruitsByProviderId(any());
+    }
+
+    @Test
+    @DisplayName("❌ GET /fruits?providerId=abc - Debe retornar 400 cuando providerId no es numérico")
+    void getFruitsByProvider_WithInvalidProviderId_ShouldReturn400BadRequest() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/fruits")
+                        .param("providerId", "abc"))
+                .andExpect(status().isBadRequest());
+
+        // Verify: No se debe llamar al servicio
+        verify(fruitService, never()).getFruitsByProviderId(any());
+        verify(fruitService, never()).getAllFruits();
+    }
+
 
 }
