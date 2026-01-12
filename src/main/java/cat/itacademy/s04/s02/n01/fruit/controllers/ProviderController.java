@@ -44,4 +44,21 @@ public class ProviderController {
         return ResponseEntity.ok(providers);
     }
 
+    /**
+     * Actualiza los datos de un proveedor existente.
+     *
+     * PUT /providers/{id}
+     *
+     * @param id ID del proveedor a actualizar
+     * @param request DTO con los nuevos datos (name, country)
+     * @return ResponseEntity con ProviderResponseDTO actualizado y HTTP 200 OK
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<ProviderResponseDTO> updateProvider(
+            @PathVariable Long id,
+            @Valid @RequestBody ProviderRequestDTO request) {
+        ProviderResponseDTO updatedProvider = providerService.updateProvider(id, request);
+        return ResponseEntity.ok(updatedProvider);
+    }
+
 }
