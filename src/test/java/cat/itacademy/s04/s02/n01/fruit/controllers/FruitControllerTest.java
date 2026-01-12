@@ -43,7 +43,6 @@ class FruitControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("POST /fruits should return 201 and created fruit")
     void createFruit_ShouldReturn201AndFruit() throws Exception {
         // Arrange: DTO de entrada y respuesta simulada
         FruitRequestDTO request = new FruitRequestDTO("Apple", 5, 1L);
@@ -64,7 +63,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("POST /fruits should return 400 when name is blank")
     void createFruit_ShouldReturn400_WhenNameBlank() throws Exception {
         // Arrange: DTO con nombre inválido (vacío)
         FruitRequestDTO invalidRequest = new FruitRequestDTO("", 5, 1L);
@@ -80,7 +78,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("POST /fruits should return 400 when weight is not positive")
     void createFruit_ShouldReturn400_WhenWeightNotPositive() throws Exception {
         // Arrange: DTO con peso inválido
         FruitRequestDTO invalidRequest = new FruitRequestDTO("Apple", -5, 1L);
@@ -95,7 +92,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("GET /fruits should return 200 and a list of fruits")
     void getAllFruits_ShouldReturn200AndList() throws Exception {
         // Arrange: lista simulada de frutas
         List<FruitResponseDTO> fruits = List.of(
@@ -114,7 +110,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("GET /fruits should return 200 and empty list when no fruits")
     void getAllFruits_ShouldReturnEmptyList() throws Exception {
         // Arrange
         when(fruitService.getAllFruits()).thenReturn(List.of());
@@ -127,7 +122,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("GET /fruits/{id} should return 200 when fruit exists")
     void getFruitById_ShouldReturn200_WhenFound() throws Exception {
         // Arrange
         FruitResponseDTO response = new FruitResponseDTO(1L, "Apple", 5, 1L);
@@ -142,7 +136,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("GET /fruits/{id} should return 404 when fruit not found")
     void getFruitById_ShouldReturn404_WhenNotFound() throws Exception {
         // Arrange: el service lanza FruitNotFoundException
         when(fruitService.getFruitById(999L))
@@ -155,7 +148,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /fruits/{id} should return 200 and updated fruit when exists")
     void updateFruit_ShouldReturn200_WhenFound() throws Exception {
         //Arrange:
         FruitRequestDTO updateRequest = new FruitRequestDTO("Apple Premium", 10, 1L);
@@ -174,7 +166,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /fruits/{id} should return 404 when fruit not found")
     void updateFruit_ShouldReturn404_WhenNotFound() throws Exception {
         // Arrange
         FruitRequestDTO request = new FruitRequestDTO("Updated Apple", 10, 1L);
@@ -192,7 +183,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /fruits/{id} should return 204 when fruit exists")
     void deleteFruit_ShouldReturn204_WhenFound() throws Exception {
         // Arrange: no hace falta stub, por defecto no hace nada
 
@@ -202,7 +192,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /fruits/{id} should return 404 when fruit not found")
     void deleteFruit_ShouldReturn404_WhenNotFound() throws Exception {
         // Arrange: simulamos que el service lanza FruitNotFoundException
         doThrow(new FruitNotFoundException("Fruit not found with id: 999"))
@@ -217,7 +206,6 @@ class FruitControllerTest {
 
 
     @Test
-    @DisplayName("✅ GET /fruits?providerId={id} - Debe retornar frutas del proveedor cuando existe")
     void getFruitsByProvider_WhenProviderExists_ShouldReturn200WithFruits() throws Exception {
         // Arrange
         Long providerId = 5L;
@@ -252,7 +240,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("✅ GET /fruits?providerId={id} - Debe retornar lista vacía cuando proveedor no tiene frutas")
     void getFruitsByProvider_WhenProviderHasNoFruits_ShouldReturn200WithEmptyList() throws Exception {
         // Arrange
         Long providerId = 10L;
@@ -269,7 +256,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("❌ GET /fruits?providerId={id} - Debe retornar 404 cuando el proveedor no existe")
     void getFruitsByProvider_WhenProviderDoesNotExist_ShouldReturn404NotFound() throws Exception {
         // Arrange
         Long nonExistentProviderId = 999L;
@@ -288,7 +274,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("✅ GET /fruits - Debe retornar todas las frutas cuando NO hay parámetro providerId")
     void getAllFruits_WithoutProviderIdParam_ShouldReturnAllFruits() throws Exception {
         // Arrange
         FruitResponseDTO fruit1 = new FruitResponseDTO(1L, "Manzana", 5, 1L);
@@ -309,7 +294,6 @@ class FruitControllerTest {
     }
 
     @Test
-    @DisplayName("❌ GET /fruits?providerId=abc - Debe retornar 400 cuando providerId no es numérico")
     void getFruitsByProvider_WithInvalidProviderId_ShouldReturn400BadRequest() throws Exception {
         // Act & Assert
         mockMvc.perform(get("/fruits")

@@ -35,7 +35,11 @@ public class FruitController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FruitResponseDTO>> getAllFruits(){
+    public ResponseEntity<List<FruitResponseDTO>> getAllFruits(
+            @RequestParam(required = false) Long providerId) {
+        if (providerId != null) {
+            return ResponseEntity.ok(service.getFruitsByProviderId(providerId));
+        }
         return ResponseEntity.ok(service.getAllFruits());
     }
 

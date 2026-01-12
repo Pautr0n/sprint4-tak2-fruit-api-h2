@@ -3,9 +3,11 @@ package cat.itacademy.s04.s02.n01.fruit.services;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.FruitResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
+import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -18,8 +20,9 @@ import java.util.List;
 @Transactional
 public class FruitService {
 
-    private final FruitRepository repository;
+    private final FruitRepository fruitRepository;
     private final FruitMapper mapper;
+    private final ProviderRepository providerRepository;
 
     /**
      * Crea una nueva fruta en el sistema.
@@ -29,7 +32,7 @@ public class FruitService {
      */
     public FruitResponseDTO createFruit(FruitRequestDTO request) {
         Fruit newFruit = mapper.toEntity(request);
-        newFruit = repository.save(newFruit);
+        newFruit = fruitRepository.save(newFruit);
         return mapper.toDto(newFruit);
     }
 
@@ -40,7 +43,7 @@ public class FruitService {
      */
     @Transactional(readOnly = true)
     public List<FruitResponseDTO> getAllFruits() {
-        return repository.findAll().stream().map(mapper::toDto).toList();
+        return fruitRepository.findAll().stream().map(mapper::toDto).toList();
     }
 
     /**
@@ -52,7 +55,7 @@ public class FruitService {
      */
     @Transactional(readOnly = true)
     public FruitResponseDTO getFruitById(Long id) {
-        Fruit fruit = repository.findById(id).orElseThrow(() -> new FruitNotFoundException("Fruit not found with id: " + id));
+        Fruit fruit = fruitRepository.findById(id).orElseThrow(() -> new FruitNotFoundException("Fruit not found with id: " + id));
         return mapper.toDto(fruit);
     }
 
@@ -65,9 +68,9 @@ public class FruitService {
      * @throws FruitNotFoundException si no existe una fruta con ese ID
      */
     public FruitResponseDTO updateFruit(Long id, FruitRequestDTO request) {
-        Fruit fruit = repository.findById(id).orElseThrow(() -> new FruitNotFoundException("Fruit not found with id: " + id));
+        Fruit fruit = fruitRepository.findById(id).orElseThrow(() -> new FruitNotFoundException("Fruit not found with id: " + id));
         mapper.updateEntity(fruit, request);
-        Fruit updatedFruit = repository.save(fruit);
+        Fruit updatedFruit = fruitRepository.save(fruit);
         return mapper.toDto(updatedFruit);
     }
 
@@ -78,9 +81,30 @@ public class FruitService {
      * @throws FruitNotFoundException si no existe una fruta con ese ID
      */
     public void deleteFruit(Long id) {
-        if (!repository.existsById(id)) {
+        if (!fruitRepository.existsById(id)) {
             throw new FruitNotFoundException("Fruit not found with id: " + id);
         }
-        repository.deleteById(id);
+        fruitRepository.deleteById(id);
+    }
+
+    /**
+     * Obtiene todas las frutas de un proveedor específico.
+     *
+     * @param providerId ID del proveedor
+     * @return Lista de FruitResponseDTO del proveedor (vacía si no tiene frutas)
+     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
+     */
+    @Transactional(readOnly = true)
+    public List<FruitResponseDTO> getFruitsByProviderId(Long providerId) {
+        // Verificar que el proveedor existe
+        if (!providerRepository.existsById(providerId)) {
+            throw new ProviderNotFoundException("Provider not found with id: " + providerId);
+        }
+
+        // Obtener y mapear las frutas del proveedor
+        return fruitRepository.findByProviderId(providerId)
+                .stream()
+                .map(mapper::toDto)
+                .toList();
     }
 }
