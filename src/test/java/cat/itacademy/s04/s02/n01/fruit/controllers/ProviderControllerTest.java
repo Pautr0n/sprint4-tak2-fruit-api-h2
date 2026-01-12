@@ -32,7 +32,6 @@ public class ProviderControllerTest {
     private ProviderService providerService;
 
     @Test
-    @DisplayName("✅ POST /providers - Debe crear proveedor y retornar 201 Created")
     void createProvider_WithValidData_ShouldReturn201Created() throws Exception {
         // Arrange
         ProviderRequestDTO request = new ProviderRequestDTO("FrutasDelSur", "España");
@@ -55,7 +54,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("❌ POST /providers - Debe retornar 409 Conflict cuando el nombre ya existe")
     void createProvider_WithDuplicateName_ShouldReturn409Conflict() throws Exception {
         // Arrange
         ProviderRequestDTO request = new ProviderRequestDTO("FrutasDelSur", "España");
@@ -76,7 +74,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("❌ POST /providers - Debe retornar 400 Bad Request cuando el nombre está vacío")
     void createProvider_WithBlankName_ShouldReturn400BadRequest() throws Exception {
         // Arrange
         ProviderRequestDTO request = new ProviderRequestDTO("", "España");
@@ -95,7 +92,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("❌ POST /providers - Debe retornar 400 Bad Request cuando el país está vacío")
     void createProvider_WithBlankCountry_ShouldReturn400BadRequest() throws Exception {
         // Arrange
         ProviderRequestDTO request = new ProviderRequestDTO("FrutasDelSur", "");
@@ -113,7 +109,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("❌ POST /providers - Debe retornar 400 Bad Request cuando el nombre es demasiado corto")
     void createProvider_WithNameTooShort_ShouldReturn400BadRequest() throws Exception {
         // Arrange
         ProviderRequestDTO request = new ProviderRequestDTO("A", "España");
@@ -131,7 +126,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("❌ POST /providers - Debe retornar 400 Bad Request cuando ambos campos están vacíos")
     void createProvider_WithBothFieldsBlank_ShouldReturn400BadRequest() throws Exception {
         // Arrange
         ProviderRequestDTO request = new ProviderRequestDTO("", "");
