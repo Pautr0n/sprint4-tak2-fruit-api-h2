@@ -146,7 +146,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("✅ GET /providers - Debe retornar lista vacía cuando no hay proveedores")
     void getAllProviders_WhenNoProviders_ShouldReturn200WithEmptyList() throws Exception {
         // Arrange
         when(providerService.getAllProviders()).thenReturn(List.of());
@@ -162,7 +161,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("✅ GET /providers - Debe retornar lista de proveedores cuando existen")
     void getAllProviders_WhenProvidersExist_ShouldReturn200WithProviderList() throws Exception {
         // Arrange
         ProviderResponseDTO provider1 = new ProviderResponseDTO(1L, "FrutasDelSur", "España", 2L);
@@ -197,7 +195,6 @@ public class ProviderControllerTest {
     }
 
     @Test
-    @DisplayName("✅ GET /providers - Debe retornar proveedor con conteo correcto de frutas")
     void getAllProviders_ShouldIncludeFruitsCount() throws Exception {
         // Arrange
         ProviderResponseDTO providerWithFruits = new ProviderResponseDTO(
