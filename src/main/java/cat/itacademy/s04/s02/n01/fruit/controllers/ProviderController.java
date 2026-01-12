@@ -61,4 +61,19 @@ public class ProviderController {
         return ResponseEntity.ok(updatedProvider);
     }
 
+    /**
+     * Elimina un proveedor del sistema.
+     * Solo se permite si el proveedor no tiene frutas asociadas.
+     *
+     * DELETE /providers/{id}
+     *
+     * @param id ID del proveedor a eliminar
+     * @return ResponseEntity vacío con HTTP 204 No Content
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProvider(@PathVariable Long id) {
+        providerService.deleteProvider(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }
