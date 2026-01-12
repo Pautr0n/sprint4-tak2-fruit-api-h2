@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n01.fruit.services;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderHasFruitsException;
 import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.ProviderMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Provider;
@@ -110,6 +111,34 @@ public class ProviderService {
 
         // 5️⃣ Mapear y retornar el DTO de respuesta
         return providerMapper.toResponseDTO(updatedProvider);
+    }
+
+    /**
+     * Elimina un proveedor del sistema.
+     * Solo se permite si el proveedor no tiene frutas asociadas.
+     *
+     * @param id ID del proveedor a eliminar
+     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
+     * @throws ProviderHasFruitsException si el proveedor tiene frutas asociadas
+     */
+    public void deleteProvider(Long id) {
+        // 1️⃣ Verificar que el proveedor existe
+        Provider provider = providerRepository.findById(id)
+                .orElseThrow(() -> new ProviderNotFoundException(
+                        "Provider not found with id: " + id
+                ));
+
+        // 2️⃣ Verificar que no tiene frutas asociadas
+        long fruitsCount = providerRepository.countFruitsByProviderId(id);
+        if (fruitsCount > 0) {
+            throw new ProviderHasFruitsException(
+                    "Cannot delete provider '" + provider.getName() +
+                            "' because it has " + fruitsCount + " associated fruit(s)"
+            );
+        }
+
+        // 3️⃣ Eliminar el proveedor
+        providerRepository.deleteById(id);
     }
 
 }
