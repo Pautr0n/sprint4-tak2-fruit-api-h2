@@ -13,6 +13,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -141,5 +143,79 @@ public class ProviderControllerTest {
                 .andExpect(jsonPath("$.validationErrors.country").exists());
 
         verify(providerService, never()).createProvider(any());
+    }
+
+    @Test
+    @DisplayName("✅ GET /providers - Debe retornar lista vacía cuando no hay proveedores")
+    void getAllProviders_WhenNoProviders_ShouldReturn200WithEmptyList() throws Exception {
+        // Arrange
+        when(providerService.getAllProviders()).thenReturn(List.of());
+
+        // Act & Assert
+        mockMvc.perform(get("/providers")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(providerService).getAllProviders();
+    }
+
+    @Test
+    @DisplayName("✅ GET /providers - Debe retornar lista de proveedores cuando existen")
+    void getAllProviders_WhenProvidersExist_ShouldReturn200WithProviderList() throws Exception {
+        // Arrange
+        ProviderResponseDTO provider1 = new ProviderResponseDTO(1L, "FrutasDelSur", "España", 2L);
+        ProviderResponseDTO provider2 = new ProviderResponseDTO(2L, "TropicalFruits", "Colombia", 5L);
+        ProviderResponseDTO provider3 = new ProviderResponseDTO(3L, "NordicBerries", "Suecia", 0L);
+
+        when(providerService.getAllProviders()).thenReturn(List.of(provider1, provider2, provider3));
+
+        // Act & Assert
+        mockMvc.perform(get("/providers")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(3))
+                // Verificar primer proveedor
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("FrutasDelSur"))
+                .andExpect(jsonPath("$[0].Country").value("España"))
+                .andExpect(jsonPath("$[0].fruitsCount").value(2))
+                // Verificar segundo proveedor
+                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].name").value("TropicalFruits"))
+                .andExpect(jsonPath("$[1].Country").value("Colombia"))
+                .andExpect(jsonPath("$[1].fruitsCount").value(5))
+                // Verificar tercer proveedor
+                .andExpect(jsonPath("$[2].id").value(3))
+                .andExpect(jsonPath("$[2].name").value("NordicBerries"))
+                .andExpect(jsonPath("$[2].Country").value("Suecia"))
+                .andExpect(jsonPath("$[2].fruitsCount").value(0));
+
+        verify(providerService).getAllProviders();
+    }
+
+    @Test
+    @DisplayName("✅ GET /providers - Debe retornar proveedor con conteo correcto de frutas")
+    void getAllProviders_ShouldIncludeFruitsCount() throws Exception {
+        // Arrange
+        ProviderResponseDTO providerWithFruits = new ProviderResponseDTO(
+                10L,
+                "MegaFrutas",
+                "Brasil",
+                15L  // 15 frutas asociadas
+        );
+
+        when(providerService.getAllProviders()).thenReturn(List.of(providerWithFruits));
+
+        // Act & Assert
+        mockMvc.perform(get("/providers")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].fruitsCount").value(15))
+                .andExpect(jsonPath("$[0].fruitsCount").isNumber());
+
+        verify(providerService).getAllProviders();
     }
 }
