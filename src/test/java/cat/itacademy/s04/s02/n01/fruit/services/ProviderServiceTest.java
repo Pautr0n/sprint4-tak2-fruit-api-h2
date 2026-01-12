@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n01.fruit.services;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderHasFruitsException;
 import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.ProviderMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
@@ -423,6 +424,120 @@ public class ProviderServiceTest {
         verify(providerRepository).findById(providerId);
         verify(providerRepository, never()).existsByName(any());
         verify(providerRepository).save(existingProvider);
+    }
+
+    @Test
+    void deleteProvider_WhenProviderHasNoFruits_ShouldDeleteSuccessfully() {
+        // Arrange
+        Long providerId = 1L;
+
+        Provider provider = new Provider();
+        provider.setId(providerId);
+        provider.setName("FrutasDelSur");
+        provider.setCountry("España");
+        provider.setFruits(new ArrayList<>()); // Sin frutas
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(provider));
+        when(providerRepository.countFruitsByProviderId(providerId)).thenReturn(0L);
+        doNothing().when(providerRepository).deleteById(providerId);
+
+        // Act
+        providerService.deleteProvider(providerId);
+
+        // Assert & Verify
+        verify(providerRepository).findById(providerId);
+        verify(providerRepository).countFruitsByProviderId(providerId);
+        verify(providerRepository).deleteById(providerId);
+    }
+
+    @Test
+    void deleteProvider_WhenIdDoesNotExist_ShouldThrowNotFoundException() {
+        // Arrange
+        Long nonExistentId = 999L;
+
+        when(providerRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        ProviderNotFoundException exception = assertThrows(
+                ProviderNotFoundException.class,
+                () -> providerService.deleteProvider(nonExistentId)
+        );
+
+        assertTrue(exception.getMessage().contains("999"));
+
+        // Verify: NO se deben ejecutar más operaciones
+        verify(providerRepository).findById(nonExistentId);
+        verify(providerRepository, never()).countFruitsByProviderId(any());
+        verify(providerRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void deleteProvider_WhenProviderHasFruits_ShouldThrowProviderHasFruitsException() {
+        // Arrange
+        Long providerId = 5L;
+
+        Provider provider = new Provider();
+        provider.setId(providerId);
+        provider.setName("TropicalFruits");
+        provider.setCountry("Colombia");
+
+        // Simulamos 3 frutas asociadas
+        Fruit fruit1 = new Fruit();
+        fruit1.setId(1L);
+        fruit1.setName("Mango");
+
+        Fruit fruit2 = new Fruit();
+        fruit2.setId(2L);
+        fruit2.setName("Papaya");
+
+        Fruit fruit3 = new Fruit();
+        fruit3.setId(3L);
+        fruit3.setName("Maracuyá");
+
+        provider.setFruits(List.of(fruit1, fruit2, fruit3));
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(provider));
+        when(providerRepository.countFruitsByProviderId(providerId)).thenReturn(3L);
+
+        // Act & Assert
+        ProviderHasFruitsException exception = assertThrows(
+                ProviderHasFruitsException.class,
+                () -> providerService.deleteProvider(providerId)
+        );
+
+        // Verificamos que el mensaje es descriptivo
+        assertTrue(exception.getMessage().contains("3"));
+        assertTrue(exception.getMessage().contains("TropicalFruits") ||
+                exception.getMessage().contains(String.valueOf(providerId)));
+
+        // Verify: NO se debe eliminar
+        verify(providerRepository).findById(providerId);
+        verify(providerRepository).countFruitsByProviderId(providerId);
+        verify(providerRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void deleteProvider_WhenProviderHasEmptyFruitsList_ShouldDeleteSuccessfully() {
+        // Arrange
+        Long providerId = 10L;
+
+        Provider provider = new Provider();
+        provider.setId(providerId);
+        provider.setName("EmptyProvider");
+        provider.setCountry("Portugal");
+        provider.setFruits(new ArrayList<>()); // Lista inicializada pero vacía
+
+        when(providerRepository.findById(providerId)).thenReturn(Optional.of(provider));
+        when(providerRepository.countFruitsByProviderId(providerId)).thenReturn(0L);
+        doNothing().when(providerRepository).deleteById(providerId);
+
+        // Act
+        providerService.deleteProvider(providerId);
+
+        // Assert & Verify
+        verify(providerRepository).findById(providerId);
+        verify(providerRepository).countFruitsByProviderId(providerId);
+        verify(providerRepository).deleteById(providerId);
     }
 }
 
