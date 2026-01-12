@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n01.fruit.controllers;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderHasFruitsException;
 import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.ProviderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -339,5 +340,73 @@ public class ProviderControllerTest {
                 .andExpect(jsonPath("$.fruitsCount").value(3));
 
         verify(providerService).updateProvider(eq(providerId), any(ProviderRequestDTO.class));
+    }
+
+    @Test
+    @DisplayName("✅ DELETE /providers/{id} - Debe eliminar proveedor y retornar 204 No Content")
+    void deleteProvider_WhenProviderHasNoFruits_ShouldReturn204NoContent() throws Exception {
+        // Arrange
+        Long providerId = 1L;
+        doNothing().when(providerService).deleteProvider(providerId);
+
+        // Act & Assert
+        mockMvc.perform(delete("/providers/{id}", providerId))
+                .andExpect(status().isNoContent())
+                .andExpect(jsonPath("$").doesNotExist()); // No debe haber body
+
+        verify(providerService).deleteProvider(providerId);
+    }
+
+    @Test
+    @DisplayName("❌ DELETE /providers/{id} - Debe retornar 404 Not Found cuando el ID no existe")
+    void deleteProvider_WhenIdDoesNotExist_ShouldReturn404NotFound() throws Exception {
+        // Arrange
+        Long nonExistentId = 999L;
+        doThrow(new ProviderNotFoundException("Provider not found with id: 999"))
+                .when(providerService).deleteProvider(nonExistentId);
+
+        // Act & Assert
+        mockMvc.perform(delete("/providers/{id}", nonExistentId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Provider not found"))
+                .andExpect(jsonPath("$.message").value("Provider not found with id: 999"));
+
+        verify(providerService).deleteProvider(nonExistentId);
+    }
+
+    @Test
+    @DisplayName("❌ DELETE /providers/{id} - Debe retornar 409 Conflict cuando tiene frutas asociadas")
+    void deleteProvider_WhenProviderHasFruits_ShouldReturn409Conflict() throws Exception {
+        // Arrange
+        Long providerId = 5L;
+        doThrow(new ProviderHasFruitsException(
+                "Cannot delete provider 'TropicalFruits' because it has 3 associated fruit(s)"))
+                .when(providerService).deleteProvider(providerId);
+
+        // Act & Assert
+        mockMvc.perform(delete("/providers/{id}", providerId))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Provider has associated fruits"))
+                .andExpect(jsonPath("$.message").value(
+                        "Cannot delete provider 'TropicalFruits' because it has 3 associated fruit(s)"));
+
+        verify(providerService).deleteProvider(providerId);
+    }
+
+    @Test
+    @DisplayName("✅ DELETE /providers/{id} - Debe eliminar proveedor aunque tenga 0 frutas")
+    void deleteProvider_WhenProviderHasZeroFruits_ShouldReturn204NoContent() throws Exception {
+        // Arrange
+        Long providerId = 10L;
+        doNothing().when(providerService).deleteProvider(providerId);
+
+        // Act & Assert
+        mockMvc.perform(delete("/providers/{id}", providerId))
+                .andExpect(status().isNoContent())
+                .andExpect(jsonPath("$").doesNotExist());
+
+        verify(providerService).deleteProvider(providerId);
     }
 }
