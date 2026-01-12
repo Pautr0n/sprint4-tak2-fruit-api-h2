@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n01.fruit.controllers;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.exception.DuplicateProviderException;
+import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.ProviderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -12,9 +13,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -214,5 +215,129 @@ public class ProviderControllerTest {
                 .andExpect(jsonPath("$[0].fruitsCount").isNumber());
 
         verify(providerService).getAllProviders();
+    }
+
+    @Test
+    void updateProvider_WithValidData_ShouldReturn200OK() throws Exception {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO request = new ProviderRequestDTO("FrutasDelNorte", "Francia");
+        ProviderResponseDTO response = new ProviderResponseDTO(1L, "FrutasDelNorte", "Francia", 0L);
+
+        when(providerService.updateProvider(eq(providerId), any(ProviderRequestDTO.class)))
+                .thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(put("/providers/{id}", providerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("FrutasDelNorte"))
+                .andExpect(jsonPath("$.Country").value("Francia"))
+                .andExpect(jsonPath("$.fruitsCount").value(0));
+
+        verify(providerService).updateProvider(eq(providerId), any(ProviderRequestDTO.class));
+    }
+
+    @Test
+    void updateProvider_WhenIdDoesNotExist_ShouldReturn404NotFound() throws Exception {
+        // Arrange
+        Long nonExistentId = 999L;
+        ProviderRequestDTO request = new ProviderRequestDTO("NuevoNombre", "Italia");
+
+        when(providerService.updateProvider(eq(nonExistentId), any(ProviderRequestDTO.class)))
+                .thenThrow(new ProviderNotFoundException("Provider not found with id: 999"));
+
+        // Act & Assert
+        mockMvc.perform(put("/providers/{id}", nonExistentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Provider not found"))
+                .andExpect(jsonPath("$.message").value("Provider not found with id: 999"));
+
+        verify(providerService).updateProvider(eq(nonExistentId), any(ProviderRequestDTO.class));
+    }
+
+    @Test
+    void updateProvider_WithDuplicateName_ShouldReturn409Conflict() throws Exception {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO request = new ProviderRequestDTO("NombreExistente", "Portugal");
+
+        when(providerService.updateProvider(eq(providerId), any(ProviderRequestDTO.class)))
+                .thenThrow(new DuplicateProviderException("Provider with name 'NombreExistente' already exists"));
+
+        // Act & Assert
+        mockMvc.perform(put("/providers/{id}", providerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Duplicate provider"))
+                .andExpect(jsonPath("$.message").value("Provider with name 'NombreExistente' already exists"));
+
+        verify(providerService).updateProvider(eq(providerId), any(ProviderRequestDTO.class));
+    }
+
+    @Test
+    void updateProvider_WithBlankName_ShouldReturn400BadRequest() throws Exception {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO request = new ProviderRequestDTO("", "España");
+
+        // Act & Assert
+        mockMvc.perform(put("/providers/{id}", providerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Validation Error"))
+                .andExpect(jsonPath("$.validationErrors.name").exists());
+
+        verify(providerService, never()).updateProvider(any(), any());
+    }
+
+    @Test
+    void updateProvider_WithBlankCountry_ShouldReturn400BadRequest() throws Exception {
+        // Arrange
+        Long providerId = 1L;
+        ProviderRequestDTO request = new ProviderRequestDTO("FrutasDelSur", "");
+
+        // Act & Assert
+        mockMvc.perform(put("/providers/{id}", providerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Validation Error"))
+                .andExpect(jsonPath("$.validationErrors.country").exists());
+
+        verify(providerService, never()).updateProvider(any(), any());
+    }
+
+    @Test
+    void updateProvider_OnlyCountry_ShouldReturn200OK() throws Exception {
+        // Arrange
+        Long providerId = 5L;
+        ProviderRequestDTO request = new ProviderRequestDTO("FrutasDelSur", "Italia");
+        ProviderResponseDTO response = new ProviderResponseDTO(5L, "FrutasDelSur", "Italia", 3L);
+
+        when(providerService.updateProvider(eq(providerId), any(ProviderRequestDTO.class)))
+                .thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(put("/providers/{id}", providerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(5))
+                .andExpect(jsonPath("$.name").value("FrutasDelSur"))
+                .andExpect(jsonPath("$.Country").value("Italia"))
+                .andExpect(jsonPath("$.fruitsCount").value(3));
+
+        verify(providerService).updateProvider(eq(providerId), any(ProviderRequestDTO.class));
     }
 }
