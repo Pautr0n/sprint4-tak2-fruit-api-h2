@@ -3,10 +3,8 @@ package cat.itacademy.s04.s02.n01.fruit.mapper;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderRequestDTO;
 import cat.itacademy.s04.s02.n01.fruit.dto.ProviderResponseDTO;
 import cat.itacademy.s04.s02.n01.fruit.model.Provider;
-import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.Named;
 
 @Mapper(componentModel = "spring")
 public interface ProviderMapper {
