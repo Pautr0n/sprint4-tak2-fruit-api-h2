@@ -34,6 +34,19 @@ public class GlobalExcpetionHandler {
         return new ResponseEntity<>(errorDTO,HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleOrderNotFound(OrderNotFoundException ex, WebRequest request) {
+        ApiErrorDTO errorDTO = new ApiErrorDTO(
+                LocalDateTime.now(),
+                HttpStatus.NOT_FOUND.value(),
+                "Order not found",
+                ex.getMessage(),
+                request.getDescription(false),
+                Map.of()
+        );
+        return new ResponseEntity<>(errorDTO,HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorDTO> handleValidation(
             MethodArgumentNotValidException ex,
