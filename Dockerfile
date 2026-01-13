@@ -10,7 +10,8 @@ COPY pom.xml .
 COPY src ./src
 
 # Compila (descarga deps automáticamente)
-RUN mvn clean package -DskipTests
+RUN mvn clean compile
+RUN mvn package -DskipTests
 
 # ========================================
 # ETAPA 2: PRODUCCIÓN

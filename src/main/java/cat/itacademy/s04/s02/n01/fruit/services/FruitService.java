@@ -6,12 +6,15 @@ import cat.itacademy.s04.s02.n01.fruit.exception.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.exception.ProviderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.mapper.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n01.fruit.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -31,7 +34,11 @@ public class FruitService {
      * @return FruitResponseDTO con los datos de la fruta creada
      */
     public FruitResponseDTO createFruit(FruitRequestDTO request) {
+        Provider provider = providerRepository.findById(request.providerID())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Provider not found"));
+
         Fruit newFruit = mapper.toEntity(request);
+        newFruit.setProvider(provider);
         newFruit = fruitRepository.save(newFruit);
         return mapper.toDto(newFruit);
     }

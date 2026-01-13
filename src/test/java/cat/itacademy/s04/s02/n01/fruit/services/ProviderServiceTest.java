@@ -71,7 +71,7 @@ public class ProviderServiceTest {
         assertNotNull(result);
         assertEquals(1L, result.id());
         assertEquals("FrutasDelSur", result.name());
-        assertEquals("España", result.Country());
+        assertEquals("España", result.country());
         assertEquals(0L, result.fruitsCount());
 
         // Verify: Verificamos que se llamaron los métodos correctos
@@ -161,17 +161,17 @@ public class ProviderServiceTest {
         // Verificamos el primer proveedor
         assertEquals(1L, result.get(0).id());
         assertEquals("FrutasDelSur", result.get(0).name());
-        assertEquals("España", result.get(0).Country());
+        assertEquals("España", result.get(0).country());
 
         // Verificamos el segundo proveedor
         assertEquals(2L, result.get(1).id());
         assertEquals("TropicalFruits", result.get(1).name());
-        assertEquals("Colombia", result.get(1).Country());
+        assertEquals("Colombia", result.get(1).country());
 
         // Verificamos el tercer proveedor
         assertEquals(3L, result.get(2).id());
         assertEquals("NordicBerries", result.get(2).name());
-        assertEquals("Suecia", result.get(2).Country());
+        assertEquals("Suecia", result.get(2).country());
 
         // Verify
         verify(providerRepository).findAll();
@@ -205,7 +205,7 @@ public class ProviderServiceTest {
         assertNotNull(result);
         assertEquals(1L, result.id());
         assertEquals("FrutasDelSur", result.name());
-        assertEquals("España", result.Country());
+        assertEquals("España", result.country());
         assertEquals(0L, result.fruitsCount());
 
         // Verify
@@ -275,7 +275,7 @@ public class ProviderServiceTest {
         assertNotNull(result);
         assertEquals(5L, result.id());
         assertEquals("TropicalFruits", result.name());
-        assertEquals("Colombia", result.Country());
+        assertEquals("Colombia", result.country());
         assertEquals(3L, result.fruitsCount());  // ¡Verifica el conteo!
 
         // Verify
@@ -322,7 +322,7 @@ public class ProviderServiceTest {
         assertNotNull(result);
         assertEquals(1L, result.id());
         assertEquals("FrutasDelNorte", result.name());
-        assertEquals("Francia", result.Country());
+        assertEquals("Francia", result.country());
 
         // Verify
         verify(providerRepository).findById(providerId);
@@ -418,7 +418,7 @@ public class ProviderServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals("FrutasDelSur", result.name());
-        assertEquals("Italia", result.Country());
+        assertEquals("Italia", result.country());
 
         // Verify: NO se debe validar duplicado porque el nombre no cambió
         verify(providerRepository).findById(providerId);
