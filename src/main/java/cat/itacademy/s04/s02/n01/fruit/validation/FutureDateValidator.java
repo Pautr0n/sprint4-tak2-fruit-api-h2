@@ -27,7 +27,7 @@ import java.time.LocalDate;
 public class FutureDateValidator implements ConstraintValidator<FutureDate, LocalDate> {
 
     /**
-     * Método que contiene la lógica de validación personalizada.
+     * Metodo que contiene la lógica de validación personalizada.
      *
      * @param localDate - El valor del campo que tiene la anotación @FutureDate
      *               En nuestro caso, es el valor de OrderRequestDTO.deliveryDate
@@ -38,7 +38,7 @@ public class FutureDateValidator implements ConstraintValidator<FutureDate, Loca
      * @return true si la validación es exitosa, false si falla
      *
      * FLUJO DE EJECUCIÓN:
-     * 1. Spring llama automáticamente a este método cuando valida el DTO
+     * 1. Spring llama automáticamente a este metodo cuando valida el DTO
      * 2. Si devuelve true -> La validación pasa, el request continúa
      * 3. Si devuelve false -> Se lanza una excepción de validación
      *    y el GlobalExceptionHandler captura el error y devuelve HTTP 400
