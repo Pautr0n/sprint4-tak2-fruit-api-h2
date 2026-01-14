@@ -50,7 +50,7 @@ public class ProviderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("FrutasDelSur"))
-                .andExpect(jsonPath("$.Country").value("España"))
+                .andExpect(jsonPath("$.country").value("España"))
                 .andExpect(jsonPath("$.fruitsCount").value(0));
 
         // Verify
@@ -180,17 +180,17 @@ public class ProviderControllerTest {
                 // Verificar primer proveedor
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("FrutasDelSur"))
-                .andExpect(jsonPath("$[0].Country").value("España"))
+                .andExpect(jsonPath("$[0].country").value("España"))
                 .andExpect(jsonPath("$[0].fruitsCount").value(2))
                 // Verificar segundo proveedor
                 .andExpect(jsonPath("$[1].id").value(2))
                 .andExpect(jsonPath("$[1].name").value("TropicalFruits"))
-                .andExpect(jsonPath("$[1].Country").value("Colombia"))
+                .andExpect(jsonPath("$[1].country").value("Colombia"))
                 .andExpect(jsonPath("$[1].fruitsCount").value(5))
                 // Verificar tercer proveedor
                 .andExpect(jsonPath("$[2].id").value(3))
                 .andExpect(jsonPath("$[2].name").value("NordicBerries"))
-                .andExpect(jsonPath("$[2].Country").value("Suecia"))
+                .andExpect(jsonPath("$[2].country").value("Suecia"))
                 .andExpect(jsonPath("$[2].fruitsCount").value(0));
 
         verify(providerService).getAllProviders();
@@ -235,7 +235,7 @@ public class ProviderControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("FrutasDelNorte"))
-                .andExpect(jsonPath("$.Country").value("Francia"))
+                .andExpect(jsonPath("$.country").value("Francia"))
                 .andExpect(jsonPath("$.fruitsCount").value(0));
 
         verify(providerService).updateProvider(eq(providerId), any(ProviderRequestDTO.class));
@@ -336,7 +336,7 @@ public class ProviderControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(5))
                 .andExpect(jsonPath("$.name").value("FrutasDelSur"))
-                .andExpect(jsonPath("$.Country").value("Italia"))
+                .andExpect(jsonPath("$.country").value("Italia"))
                 .andExpect(jsonPath("$.fruitsCount").value(3));
 
         verify(providerService).updateProvider(eq(providerId), any(ProviderRequestDTO.class));

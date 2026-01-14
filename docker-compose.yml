@@ -1,9 +1,13 @@
 version: '3.8'
 
 services:
+  # ========================================
+  # MySQL - Para Fruit y Provider
+  # ========================================
   mysql:
     image: mysql:8.0
     container_name: fruit-mysql
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: fruitdb
@@ -13,30 +17,86 @@ services:
       - "3307:3306"
     volumes:
       - fruit-mysql-data:/var/lib/mysql
+    networks:
+      - fruit-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # ========================================
+  # MongoDB - Para Order (Nivel 3)
+  # ========================================
+  mongodb:
+    image: mongo:7.0
+    container_name: fruit-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - fruit-mongo-data:/data/db
+    networks:
+      - fruit-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ========================================
+  # Aplicación Spring Boot
+  # ========================================
   fruit-api:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: fruit-api
+    restart: unless-stopped
     depends_on:
       mysql:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
     environment:
+      # MySQL Configuration
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fruitdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: fruituser
       SPRING_DATASOURCE_PASSWORD: fruitpass
+
+      # MongoDB Configuration
+      SPRING_DATA_MONGODB_HOST: mongodb
+      SPRING_DATA_MONGODB_PORT: 27017
+      SPRING_DATA_MONGODB_DATABASE: fruit_orders
+
+      # JPA Configuration
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_SHOW_SQL: "true"
       SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
-      SERVER_PORT: 8080
-    ports:
-      - "8080:8080"             # API en localhost:8080
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQLDialect
 
+      # Server Configuration
+      SERVER_PORT: 8080
+
+      # Spring Profile
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8080:8080"
+    networks:
+      - fruit-network
+
+# ========================================
+# Volúmenes persistentes
+# ========================================
 volumes:
   fruit-mysql-data:
+    driver: local
+  fruit-mongo-data:
+    driver: local
+
+# ========================================
+# Red interna
+# ========================================
+networks:
+  fruit-network:
+    driver: bridge

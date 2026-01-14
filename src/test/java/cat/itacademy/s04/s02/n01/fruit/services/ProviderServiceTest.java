@@ -540,4 +540,3 @@ public class ProviderServiceTest {
         verify(providerRepository).deleteById(providerId);
     }
 }
-
