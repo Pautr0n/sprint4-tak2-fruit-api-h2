@@ -3,12 +3,13 @@ package cat.itacademy.s04.s02.n01.fruit.validation;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
+
 import java.lang.annotation.*;
 
 /**
  * Anotación personalizada para validar que una fecha sea como mínimo mañana.
  * Esta anotación se puede aplicar a campos de tipo LocalDate.
- *
+ * <p>
  * RELACIÓN: Esta anotación está vinculada a FutureDateValidator mediante
  * el atributo validatedBy de @Constraint.
  */

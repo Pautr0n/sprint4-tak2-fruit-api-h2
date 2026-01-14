@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,13 +31,13 @@ public class OrderService {
 
     public OrderResponseDTO getOrderById(String id) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new OrderNotFoundException("Comanda no encontrada con id: " + id));
+                .orElseThrow(() -> new OrderNotFoundException("Order with id: " + id + "not found"));
         return orderMapper.toResponseDTO(order);
     }
 
     public OrderResponseDTO updateOrder(String id, OrderRequestDTO orderRequestDTO) {
         if (!orderRepository.existsById(id)) {
-            throw new OrderNotFoundException("Comanda no encontrada con id: " + id);
+            throw new OrderNotFoundException("Order with id:: " + id + "not found");
         }
         Order order = orderMapper.toEntity(orderRequestDTO);
         order.setId(id);
@@ -48,7 +47,7 @@ public class OrderService {
 
     public void deleteOrder(String id) {
         if (!orderRepository.existsById(id)) {
-            throw new OrderNotFoundException("Comanda no encontrada con id: " + id);
+            throw new OrderNotFoundException("Order with id:: " + id + "not found");
         }
         orderRepository.deleteById(id);
     }

@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,20 +45,20 @@ public class FruitController {
     // Indica que este método responde a GET /fruits/{id}
     @GetMapping("/{id}")
     // @PathVariable vincula el valor {id} de la URL con el parámetro Long id
-    public ResponseEntity<FruitResponseDTO> getFruitById(@PathVariable Long id){
+    public ResponseEntity<FruitResponseDTO> getFruitById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getFruitById(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<FruitResponseDTO> updateFruit(
             @PathVariable Long id,
-            @Valid @RequestBody FruitRequestDTO request){
-        FruitResponseDTO updateFruit = service.updateFruit(id,request);
+            @Valid @RequestBody FruitRequestDTO request) {
+        FruitResponseDTO updateFruit = service.updateFruit(id, request);
         return ResponseEntity.ok(updateFruit);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteFruit(@PathVariable Long id){
+    public ResponseEntity<Void> deleteFruit(@PathVariable Long id) {
         service.deleteFruit(id);
         // Devuelve HTTP 204 No Content (sin cuerpo de respuesta)
         return ResponseEntity.noContent().build();

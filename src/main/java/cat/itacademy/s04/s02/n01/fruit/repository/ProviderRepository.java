@@ -13,7 +13,9 @@ import java.util.Optional;
 public interface ProviderRepository extends JpaRepository<Provider, Long> {
 
     Optional<Provider> findByName(String name);
+
     boolean existsByName(String name);
+
     List<Provider> findByCountry(String country);
 
     @Query("SELECT COUNT(f) FROM Fruit f WHERE f.provider.id = :providerId")

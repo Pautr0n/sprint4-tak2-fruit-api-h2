@@ -17,42 +17,21 @@ import java.util.List;
 public class ProviderController {
     private final ProviderService providerService;
 
-    /**
-     * Crea un nuevo proveedor en el sistema.
-     *
-     * POST /providers
-     *
-     * @param request DTO con los datos del proveedor (name, country)
-     * @return ResponseEntity con ProviderResponseDTO y HTTP 201 Created
-     */
+
     @PostMapping
     public ResponseEntity<ProviderResponseDTO> createProvider(@Valid @RequestBody ProviderRequestDTO request) {
         ProviderResponseDTO createdProvider = providerService.createProvider(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProvider);
     }
 
-    /**
-     * Obtiene todos los proveedores registrados en el sistema.
-     *
-     * GET /providers
-     *
-     * @return ResponseEntity con lista de ProviderResponseDTO y HTTP 200 OK
-     */
+
     @GetMapping
     public ResponseEntity<List<ProviderResponseDTO>> getAllProviders() {
         List<ProviderResponseDTO> providers = providerService.getAllProviders();
         return ResponseEntity.ok(providers);
     }
 
-    /**
-     * Actualiza los datos de un proveedor existente.
-     *
-     * PUT /providers/{id}
-     *
-     * @param id ID del proveedor a actualizar
-     * @param request DTO con los nuevos datos (name, country)
-     * @return ResponseEntity con ProviderResponseDTO actualizado y HTTP 200 OK
-     */
+
     @PutMapping("/{id}")
     public ResponseEntity<ProviderResponseDTO> updateProvider(
             @PathVariable Long id,
@@ -61,15 +40,7 @@ public class ProviderController {
         return ResponseEntity.ok(updatedProvider);
     }
 
-    /**
-     * Elimina un proveedor del sistema.
-     * Solo se permite si el proveedor no tiene frutas asociadas.
-     *
-     * DELETE /providers/{id}
-     *
-     * @param id ID del proveedor a eliminar
-     * @return ResponseEntity vacío con HTTP 204 No Content
-     */
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProvider(@PathVariable Long id) {
         providerService.deleteProvider(id);

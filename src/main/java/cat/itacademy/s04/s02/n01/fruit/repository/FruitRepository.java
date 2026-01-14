@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface FruitRepository extends JpaRepository<Fruit,Long> {
+public interface FruitRepository extends JpaRepository<Fruit, Long> {
 
     @Query("SELECT f FROM Fruit f WHERE f.provider.id = :providerId")
     List<Fruit> findByProviderId(@Param("providerId") Long providerId);

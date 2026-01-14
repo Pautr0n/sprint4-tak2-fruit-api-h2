@@ -10,7 +10,6 @@ import cat.itacademy.s04.s02.n01.fruit.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import cat.itacademy.s04.s02.n01.fruit.repository.ProviderRepository;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,7 +68,7 @@ public class FruitService {
     /**
      * Actualiza los datos de una fruta existente.
      *
-     * @param id ID de la fruta a actualizar
+     * @param id      ID de la fruta a actualizar
      * @param request DTO con los nuevos datos (name, weightInKilos, providerID)
      * @return FruitResponseDTO con los datos actualizados
      * @throws FruitNotFoundException si no existe una fruta con ese ID

@@ -8,11 +8,11 @@ import jakarta.validation.constraints.NotEmpty;
 import java.time.LocalDate;
 import java.util.List;
 
-public record OrderRequestDTO(@NotBlank(message = "El nombre del cliente es obligatorio")
+public record OrderRequestDTO(@NotBlank(message = "Client name is mandatory")
                               String clientName,
-                              @FutureDate(message = "La fecha de entrega debe ser como mínimo mañana")
+                              @FutureDate(message = "Delivery date must be at least tomorrow")
                               LocalDate deliveryDate,
-                              @NotEmpty(message = "Debe incluir al menos una fruta")
+                              @NotEmpty(message = "The order must include at least 1 item")
                               @Valid
                               List<OrderItemRequestDTO> items) {
 }

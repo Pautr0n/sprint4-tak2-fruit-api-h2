@@ -8,13 +8,13 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 
-
 @Mapper(componentModel = "spring")
 public interface FruitMapper {
 
     // 🔧 Entity → DTO (automático)
     @Mapping(source = "provider.id", target = "providerID")
     FruitResponseDTO toDto(Fruit entity);
+
     // 🔧 DTO → Entity (con provider lookup)
     @Mapping(target = "provider", ignore = true)
     Fruit toEntity(FruitRequestDTO dto);

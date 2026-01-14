@@ -22,13 +22,6 @@ public class ProviderService {
     private final ProviderRepository providerRepository;
     private final ProviderMapper providerMapper;
 
-    /**
-     * Crea un nuevo proveedor en el sistema.
-     *
-     * @param request DTO con los datos del proveedor (name, country)
-     * @return ProviderResponseDTO con los datos del proveedor creado
-     * @throws DuplicateProviderException si ya existe un proveedor con ese nombre
-     */
     public ProviderResponseDTO createProvider(ProviderRequestDTO request) {
         // 1️⃣ Validar que no existe un proveedor con ese nombre
         if (providerRepository.existsByName(request.name())) {
@@ -47,11 +40,6 @@ public class ProviderService {
         return providerMapper.toResponseDTO(provider);
     }
 
-    /**
-     * Obtiene todos los proveedores registrados en el sistema.
-     *
-     * @return Lista de ProviderResponseDTO (vacía si no hay proveedores)
-     */
     @Transactional(readOnly = true)
     public List<ProviderResponseDTO> getAllProviders() {
         return providerRepository.findAll()
@@ -60,13 +48,6 @@ public class ProviderService {
                 .toList();
     }
 
-    /**
-     * Obtiene un proveedor específico por su ID.
-     *
-     * @param id ID del proveedor a buscar
-     * @return ProviderResponseDTO con los datos del proveedor
-     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
-     */
     @Transactional(readOnly = true)
     public ProviderResponseDTO getProviderById(Long id) {
         Provider provider = providerRepository.findById(id)
@@ -77,15 +58,6 @@ public class ProviderService {
         return providerMapper.toResponseDTO(provider);
     }
 
-    /**
-     * Actualiza los datos de un proveedor existente.
-     *
-     * @param id ID del proveedor a actualizar
-     * @param request DTO con los nuevos datos (name, country)
-     * @return ProviderResponseDTO con los datos actualizados
-     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
-     * @throws DuplicateProviderException si el nuevo nombre ya está en uso por otro proveedor
-     */
     public ProviderResponseDTO updateProvider(Long id, ProviderRequestDTO request) {
         // 1️⃣ Buscar el proveedor existente
         Provider existingProvider = providerRepository.findById(id)
@@ -113,14 +85,6 @@ public class ProviderService {
         return providerMapper.toResponseDTO(updatedProvider);
     }
 
-    /**
-     * Elimina un proveedor del sistema.
-     * Solo se permite si el proveedor no tiene frutas asociadas.
-     *
-     * @param id ID del proveedor a eliminar
-     * @throws ProviderNotFoundException si no existe un proveedor con ese ID
-     * @throws ProviderHasFruitsException si el proveedor tiene frutas asociadas
-     */
     public void deleteProvider(Long id) {
         // 1️⃣ Verificar que el proveedor existe
         Provider provider = providerRepository.findById(id)

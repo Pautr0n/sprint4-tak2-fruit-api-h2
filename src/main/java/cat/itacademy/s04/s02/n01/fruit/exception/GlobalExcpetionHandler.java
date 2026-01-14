@@ -31,7 +31,7 @@ public class GlobalExcpetionHandler {
                 request.getDescription(false),
                 Map.of()
         );
-        return new ResponseEntity<>(errorDTO,HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(errorDTO, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(OrderNotFoundException.class)
@@ -44,7 +44,7 @@ public class GlobalExcpetionHandler {
                 request.getDescription(false),
                 Map.of()
         );
-        return new ResponseEntity<>(errorDTO,HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(errorDTO, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
