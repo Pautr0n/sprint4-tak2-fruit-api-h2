@@ -16,7 +16,6 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExcpetionHandler {
 
-    // Extrae path común para todos los handlers
     private String getRequestPath(WebRequest request) {
         return request.getDescription(false);
     }
@@ -52,7 +51,6 @@ public class GlobalExcpetionHandler {
             MethodArgumentNotValidException ex,
             WebRequest request) {
 
-        // Extrae errores de validación por campo
         Map<String, String> validationErrors = new HashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(err ->
                 validationErrors.put(err.getField(), err.getDefaultMessage())

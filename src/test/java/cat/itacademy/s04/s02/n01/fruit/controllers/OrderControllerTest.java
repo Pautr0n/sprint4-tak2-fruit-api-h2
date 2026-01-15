@@ -8,7 +8,6 @@ import cat.itacademy.s04.s02.n01.fruit.exception.OrderNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.services.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -30,11 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Test de integración para OrderController usando @WebMvcTest.
- * Estos tests validan los endpoints REST y las validaciones,
- * mockeando la capa de servicio.
- */
+
 @WebMvcTest(OrderController.class)
 public class OrderControllerTest {
     @Autowired
@@ -71,17 +66,14 @@ public class OrderControllerTest {
         );
     }
 
-    /**
-     * Historia 1: Crear una nueva comanda
-     * Criterio: Retorna HTTP 201 Created con la comanda guardada
-     */
+
     @Test
     void testCreateOrder_Success() throws Exception {
-        // Given
+
         given(orderService.createOrder(any(OrderRequestDTO.class)))
                 .willReturn(orderResponseDTO);
 
-        // When & Then
+
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(orderRequestDTO)))
@@ -95,14 +87,10 @@ public class OrderControllerTest {
         verify(orderService, times(1)).createOrder(any(OrderRequestDTO.class));
     }
 
-    /**
-     * Historia 1: Crear una nueva comanda
-     * Criterio: Si la fecha es anterior a mañana, retorna HTTP 400 Bad Request
-     */
+
     @Test
-    @DisplayName("POST /orders - Debería devolver 400 cuando la fecha es hoy")
     void testCreateOrder_InvalidDate_Today() throws Exception {
-        // Given - Fecha inválida (hoy)
+
         OrderItemRequestDTO item = new OrderItemRequestDTO("Manzanas", 5);
         OrderRequestDTO invalidRequest = new OrderRequestDTO(
                 "Maria García",
@@ -110,7 +98,6 @@ public class OrderControllerTest {
                 Arrays.asList(item)
         );
 
-        // When & Then
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
@@ -124,22 +111,16 @@ public class OrderControllerTest {
     }
 
 
-    /**
-     * Historia 1: Crear una nueva comanda
-     * Criterio: El cliente debe indicar su nombre
-     */
     @Test
-    @DisplayName("POST /orders - Debería devolver 400 cuando falta el nombre del cliente")
     void testCreateOrder_MissingClientName() throws Exception {
-        // Given
         OrderItemRequestDTO item = new OrderItemRequestDTO("Manzanas", 5);
         OrderRequestDTO invalidRequest = new OrderRequestDTO(
-                "", // NOMBRE VACÍO
+                "",
                 LocalDate.now().plusDays(2),
                 Arrays.asList(item)
         );
 
-        // When & Then
+
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
@@ -152,21 +133,17 @@ public class OrderControllerTest {
         verify(orderService, never()).createOrder(any());
     }
 
-    /**
-     * Historia 1: Crear una nueva comanda
-     * Criterio: Debe incluir al menos una fruta
-     */
+
     @Test
-    @DisplayName("POST /orders - Debería devolver 400 cuando la lista de items está vacía")
     void testCreateOrder_EmptyItemsList() throws Exception {
-        // Given
+
         OrderRequestDTO invalidRequest = new OrderRequestDTO(
                 "Maria García",
                 LocalDate.now().plusDays(2),
                 Arrays.asList() // LISTA VACÍA
         );
 
-        // When & Then
+
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
@@ -179,22 +156,18 @@ public class OrderControllerTest {
         verify(orderService, never()).createOrder(any());
     }
 
-    /**
-     * Historia 1: Crear una nueva comanda
-     * Criterio: Cada fruta debe tener cantidad positiva
-     */
+
     @Test
-    @DisplayName("POST /orders - Debería devolver 400 cuando la cantidad es negativa")
     void testCreateOrder_NegativeQuantity() throws Exception {
-        // Given
-        OrderItemRequestDTO item = new OrderItemRequestDTO("Manzanas", -5); // CANTIDAD NEGATIVA
+
+        OrderItemRequestDTO item = new OrderItemRequestDTO("Manzanas", -5);
         OrderRequestDTO invalidRequest = new OrderRequestDTO(
                 "Maria García",
                 LocalDate.now().plusDays(2),
                 Arrays.asList(item)
         );
 
-        // When & Then
+
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
@@ -206,18 +179,14 @@ public class OrderControllerTest {
         verify(orderService, never()).createOrder(any());
     }
 
-    /**
-     * Historia 2: Consultar todas las comandes
-     * Criterio: Retorna HTTP 200 OK con todas las comandes
-     */
+
     @Test
-    @DisplayName("GET /orders - Debería obtener todas las comandas y devolver 200 OK")
     void testGetAllOrders_Success() throws Exception {
-        // Given
+
         List<OrderResponseDTO> orders = Arrays.asList(orderResponseDTO);
         given(orderService.getAllOrders()).willReturn(orders);
 
-        // When & Then
+
         mockMvc.perform(get("/orders")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -228,17 +197,12 @@ public class OrderControllerTest {
         verify(orderService, times(1)).getAllOrders();
     }
 
-    /**
-     * Historia 2: Consultar todas las comandes
-     * Criterio: Si no hay, retorna una lista vacía
-     */
+
     @Test
-    @DisplayName("GET /orders - Debería devolver lista vacía cuando no hay comandas")
     void testGetAllOrders_EmptyList() throws Exception {
-        // Given
+
         given(orderService.getAllOrders()).willReturn(Arrays.asList());
 
-        // When & Then
         mockMvc.perform(get("/orders")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -247,17 +211,11 @@ public class OrderControllerTest {
         verify(orderService, times(1)).getAllOrders();
     }
 
-    /**
-     * Historia 3: Consultar una comanda por ID
-     * Criterio: Si el ID existe, retorna HTTP 200 OK
-     */
+
     @Test
-    @DisplayName("GET /orders/{id} - Debería obtener comanda por ID y devolver 200 OK")
     void testGetOrderById_Success() throws Exception {
-        // Given
         given(orderService.getOrderById("123abc")).willReturn(orderResponseDTO);
 
-        // When & Then
         mockMvc.perform(get("/orders/123abc")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -267,18 +225,13 @@ public class OrderControllerTest {
         verify(orderService, times(1)).getOrderById("123abc");
     }
 
-    /**
-     * Historia 3: Consultar una comanda por ID
-     * Criterio: Si no existe, retorna HTTP 404 Not Found
-     */
     @Test
-    @DisplayName("GET /orders/{id} - Debería devolver 404 cuando la comanda no existe")
     void testGetOrderById_NotFound() throws Exception {
-        // Given
+
         given(orderService.getOrderById("999"))
                 .willThrow(new OrderNotFoundException("Comanda no encontrada con id: 999"));
 
-        // When & Then
+
         mockMvc.perform(get("/orders/999")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -289,18 +242,14 @@ public class OrderControllerTest {
         verify(orderService, times(1)).getOrderById("999");
     }
 
-    /**
-     * Historia 4: Modificar una comanda
-     * Criterio: Si las dades son válidas, retorna HTTP 200 OK
-     */
+
     @Test
-    @DisplayName("PUT /orders/{id} - Debería actualizar comanda y devolver 200 OK")
     void testUpdateOrder_Success() throws Exception {
-        // Given
+
         given(orderService.updateOrder(anyString(), any(OrderRequestDTO.class)))
                 .willReturn(orderResponseDTO);
 
-        // When & Then
+
         mockMvc.perform(put("/orders/123abc")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(orderRequestDTO)))
@@ -311,18 +260,14 @@ public class OrderControllerTest {
         verify(orderService, times(1)).updateOrder(anyString(), any(OrderRequestDTO.class));
     }
 
-    /**
-     * Historia 4: Modificar una comanda
-     * Criterio: Si el ID no existe, retorna 404
-     */
+
     @Test
-    @DisplayName("PUT /orders/{id} - Debería devolver 404 al actualizar comanda inexistente")
     void testUpdateOrder_NotFound() throws Exception {
-        // Given
+
         given(orderService.updateOrder(anyString(), any(OrderRequestDTO.class)))
                 .willThrow(new OrderNotFoundException("Comanda no encontrada con id: 999"));
 
-        // When & Then
+
         mockMvc.perform(put("/orders/999")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(orderRequestDTO)))
@@ -334,35 +279,25 @@ public class OrderControllerTest {
         verify(orderService, times(1)).updateOrder(anyString(), any(OrderRequestDTO.class));
     }
 
-    /**
-     * Historia 5: Eliminar una comanda
-     * Criterio: Si el ID existe, retorna HTTP 204 No Content
-     */
+
     @Test
-    @DisplayName("DELETE /orders/{id} - Debería eliminar comanda y devolver 204 No Content")
     void testDeleteOrder_Success() throws Exception {
-        // Given
+
         doNothing().when(orderService).deleteOrder("123abc");
 
-        // When & Then
         mockMvc.perform(delete("/orders/123abc"))
                 .andExpect(status().isNoContent());
 
         verify(orderService, times(1)).deleteOrder("123abc");
     }
 
-    /**
-     * Historia 5: Eliminar una comanda
-     * Criterio: Si no existe, retorna HTTP 404 Not Found
-     */
+
     @Test
-    @DisplayName("DELETE /orders/{id} - Debería devolver 404 al eliminar comanda inexistente")
     void testDeleteOrder_NotFound() throws Exception {
-        // Given
+
         doThrow(new OrderNotFoundException("Comanda no encontrada con id: 999"))
                 .when(orderService).deleteOrder("999");
 
-        // When & Then
         mockMvc.perform(delete("/orders/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))

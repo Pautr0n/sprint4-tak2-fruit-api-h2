@@ -11,9 +11,9 @@ import java.util.List;
 
 @Entity
 @Table(name = "providers", uniqueConstraints = @UniqueConstraint(columnNames = "name"))
-@Data                       //genera getters, setters, toString, hashCode sin tener que escribir el codigo
-@NoArgsConstructor          //Genera constructor sin parametros (obligatorio para JPA)
-@AllArgsConstructor         //Genera constructor con todos los argumentos.
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Provider {
 
     @Id

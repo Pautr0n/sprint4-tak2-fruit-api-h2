@@ -23,20 +23,16 @@ public class ProviderService {
     private final ProviderMapper providerMapper;
 
     public ProviderResponseDTO createProvider(ProviderRequestDTO request) {
-        // 1️⃣ Validar que no existe un proveedor con ese nombre
         if (providerRepository.existsByName(request.name())) {
             throw new DuplicateProviderException(
                     "Provider with name '" + request.name() + "' already exists"
             );
         }
 
-        // 2️⃣ Convertir DTO a entidad usando el mapper
         Provider provider = providerMapper.toEntity(request);
 
-        // 3️⃣ Guardar en la base de datos
         provider = providerRepository.save(provider);
 
-        // 4️⃣ Convertir la entidad guardada a DTO de respuesta
         return providerMapper.toResponseDTO(provider);
     }
 
@@ -59,13 +55,11 @@ public class ProviderService {
     }
 
     public ProviderResponseDTO updateProvider(Long id, ProviderRequestDTO request) {
-        // 1️⃣ Buscar el proveedor existente
         Provider existingProvider = providerRepository.findById(id)
                 .orElseThrow(() -> new ProviderNotFoundException(
                         "Provider not found with id: " + id
                 ));
 
-        // 2️⃣ Validar nombre duplicado SOLO si cambió el nombre
         if (!existingProvider.getName().equals(request.name())) {
             if (providerRepository.existsByName(request.name())) {
                 throw new DuplicateProviderException(
@@ -74,25 +68,20 @@ public class ProviderService {
             }
         }
 
-        // 3️⃣ Actualizar los campos del proveedor
         existingProvider.setName(request.name());
         existingProvider.setCountry(request.country());
 
-        // 4️⃣ Guardar cambios en la base de datos
         Provider updatedProvider = providerRepository.save(existingProvider);
 
-        // 5️⃣ Mapear y retornar el DTO de respuesta
         return providerMapper.toResponseDTO(updatedProvider);
     }
 
     public void deleteProvider(Long id) {
-        // 1️⃣ Verificar que el proveedor existe
         Provider provider = providerRepository.findById(id)
                 .orElseThrow(() -> new ProviderNotFoundException(
                         "Provider not found with id: " + id
                 ));
 
-        // 2️⃣ Verificar que no tiene frutas asociadas
         long fruitsCount = providerRepository.countFruitsByProviderId(id);
         if (fruitsCount > 0) {
             throw new ProviderHasFruitsException(
@@ -101,7 +90,6 @@ public class ProviderService {
             );
         }
 
-        // 3️⃣ Eliminar el proveedor
         providerRepository.deleteById(id);
     }
 

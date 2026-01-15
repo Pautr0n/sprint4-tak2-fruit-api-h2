@@ -9,16 +9,13 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface ProviderMapper {
 
-    // 🔧 Entity → Response DTO (automático)
     @Mapping(target = "fruitsCount", expression = "java(countFruits(provider))")
     ProviderResponseDTO toResponseDTO(Provider provider);
 
-    // 🔧 Request DTO → Entity (simple, sin fruits)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "fruits", ignore = true)
     Provider toEntity(ProviderRequestDTO dto);
 
-    // 🔧 Conteo de frutas
     default long countFruits(Provider provider) {
         if (provider.getFruits() == null) {
             return 0L;

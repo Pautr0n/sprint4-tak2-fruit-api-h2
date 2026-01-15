@@ -5,11 +5,6 @@ import jakarta.validation.ConstraintValidatorContext;
 
 import java.time.LocalDate;
 
-
-// ConstraintValidator es una interfaz genérica que recibe dos tipos:
-// 1er tipo: La anotación que estamos validando (FutureDate)
-// 2do tipo: El tipo de dato que vamos a validar (LocalDate)
-
 public class FutureDateValidator implements ConstraintValidator<FutureDate, LocalDate> {
 
     @Override

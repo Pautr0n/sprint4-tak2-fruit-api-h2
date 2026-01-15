@@ -10,12 +10,9 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
 
-    // Request DTO -> Entity
     Order toEntity(OrderRequestDTO orderRequestDTO);
 
-    // Entity -> Response DTO
     OrderResponseDTO toResponseDTO(Order order);
 
-    // List Entity -> List Response DTO
     List<OrderResponseDTO> toResponseDTOList(List<Order> orders);
 }
