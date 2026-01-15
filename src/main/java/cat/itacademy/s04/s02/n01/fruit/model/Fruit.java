@@ -13,13 +13,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor         //Genera constructor con todos los argumentos.
 public class Fruit {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     @Column(nullable = false) //indica que la columna no puede ser null.
     String name;
     @Column(nullable = false) //indica que la columna no puede ser null.
     int weightInKilos;
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id", nullable = false)
     private Provider provider;
